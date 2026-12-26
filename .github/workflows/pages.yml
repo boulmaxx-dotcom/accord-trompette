@@ -1,0 +1,33 @@
+name: Publier le site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Numéro de version (mise à jour automatique sur les téléphones)
+        run: sed -i "s/__BUILD__/${GITHUB_SHA}/" index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - run: sleep 4
+      - id: deployment
+        uses: actions/deploy-pages@v4

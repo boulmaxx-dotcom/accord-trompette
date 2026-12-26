@@ -1,0 +1,32 @@
+# Journal
+
+## 26 décembre 2026 : première version
+
+**Demande** : une nouvelle appli, sur le principe d'Accord, pour apprendre la trompette.
+
+**Choix**
+
+- À la trompette, un doigté donne jusqu'à six notes selon les lèvres. L'appli montre donc deux choses : les pistons, et l'escalier des notes possibles. Une fausse note est classée « lèvres » si elle est possible avec les bons pistons, « pistons » sinon.
+- Une couleur par doigté, la hauteur de la barre pour la hauteur du son.
+- Tout est en note écrite pour trompette en Si♭. Réglage pour la trompette en Ut.
+- Les premiers exercices partent du Sol à vide et contiennent des silences : les lèvres fatiguent vite. Le bilan rappelle de se reposer.
+- Doigtés contrôlés contre un [tableau de MuseScore](https://musescore.com/articles/materials/trumpet/trumpet-fingering-chart), 31 notes sur 31.
+
+**Écoute, ce qui a compté**
+
+- Un échantillon de la banque de sons (`As3`) sonne en réalité une octave plus haut que son nom, et `C3` aussi. C'est l'écoute qui l'a montré, en refusant ces notes. `As3` est utilisé sous son vrai nom, `As4`. Vérifier les harmoniques avant d'ajouter un son.
+- Un son tenu tremble : sur les enregistrements, le niveau baisse parfois de 2,5 fois avant de remonter, autant qu'un coup de langue doux. D'où deux seuils, selon que la note suivante est attendue ou non.
+
+**Derniers essais au faux micro** (deux trompettes échantillonnées, avec et sans écho) : Attente et Suivi, 143 notes sur 144, aucune avance à tort ; 7 fausses notes sur 7 bien nommées, lèvres ou pistons, et 8 sur 8 avant le dernier réglage. Tempo, 18 sur 18 après ce réglage, 58 sur 58 avant. Réponse environ 0,24 s après le début du souffle, dont une part vient du faux micro.
+
+**« It's Been a Long, Long Time » (accompagnement)**
+
+- Demande : la musique de la danse de Steve et Peggy dans Avengers: Endgame. C'est l'enregistrement de Harry James de 1945, chanté par Kitty Kallen ([Wikipédia](https://en.wikipedia.org/wiki/It%27s_Been_a_Long,_Long_Time)). La mélodie (Jule Styne) est protégée et n'est pas dans le dépôt : la ligne est originale, faite avec les notes des accords.
+- Grille recoupée entre [E-Chords](https://www.e-chords.com/chords/kitty-kallen/its-been-a-long-long-time) et deux relevés automatiques de Chordify ([1](https://chordify.net/chords/harry-james-and-his-orchestra-songs/it-s-been-a-long-long-time-2-chords), [2](https://chordify.net/chords/harry-james-songs/it-s-been-a-long-long-time-2-chords)). Le disque commence en La♭, puis passe en Do pour la partie chantée : c'est cette partie, 16 mesures à 74, écrite en Ré pour la trompette en Si♭.
+- **Pas vérifié à l'oreille contre le disque** : l'emplacement exact des changements d'accord et le tempo sont à confirmer.
+
+**Points ouverts**
+
+- **Jamais essayé sur une vraie trompette**, ni sur un vrai iPhone. Un enregistrement réel serait le meilleur outil de réglage.
+- Mélodies du domaine public écrites de mémoire, seulement contrôlées en nombre de temps (« Taps » : début recoupé avec une transcription). « Joyeux anniversaire » et les autres sont à écouter une fois avec « Écouter ».
+- `LAG` (retard en Tempo) est réglé sur le faux micro.

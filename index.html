@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="build" content="__BUILD__">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Trompette">
+<meta name="theme-color" content="#141414">
+<title>Accord Trompette</title>
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="icon" href="icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,800&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#141414,#f2f1ee);--mute:light-dark(#5d5d5d,#a9a8a4);--line:light-dark(#e3e1dc,#2c2c2e);--panel:light-dark(#f6f5f2,#18181a);--felt:#c8102e;--lh:#3b8eea;--ok:#1f9d5c;--bad:#d93a2b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,36px) max(4vw,16px)}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;padding-bottom:12px}
+h1{font:800 clamp(34px,5vw,52px)/1.05 Archivo,Inter,sans-serif;font-stretch:112%;letter-spacing:-.02em;margin:0}
+h1 small{display:block;font:400 16px/1.4 Inter,sans-serif;color:var(--mute);letter-spacing:0;margin-top:6px}
+h2{font:800 22px/1.1 Archivo,Inter,sans-serif;margin:0 0 10px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.seg button+button{border-left:1px solid var(--line)}
+button,.file{font:600 15px Inter,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+button:hover,.file:hover{background:var(--panel)}
+button:focus-visible,.file:focus-within{outline:3px solid var(--lh);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+label.inl{display:inline-flex;gap:8px;align-items:center;font-size:15px;white-space:nowrap}
+input[type=checkbox]{accent-color:var(--felt);width:20px;height:20px}
+.libBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 max(4vw,16px) 8px}
+.libBar .seg button{min-height:36px;padding:0 12px;font-size:14px}
+.libBar #refreshCat{min-height:36px;padding:0 12px;font-size:16px}
+.libBar input[type=search]{flex:1 1 160px;max-width:300px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:14px Inter,sans-serif}
+.libBar input[type=search]:focus{outline:2px solid var(--lh);outline-offset:1px}
+.lessons{display:flex;gap:10px;overflow-x:auto;padding:4px max(4vw,16px) 16px;scroll-snap-type:x proximity}
+.lessons button{flex:none;scroll-snap-align:start;text-align:left;padding:10px 44px 10px 14px;min-width:190px;line-height:1.3;display:block;position:relative}
+.lessons .prv{position:absolute;top:50%;right:10px;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-style:normal;font-size:11px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s,background .12s}
+.lessons .prv:hover{transform:translateY(-50%) scale(1.08);background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lessons button[aria-pressed=true] .prv{background:rgba(255,255,255,.16);color:var(--bg);border-color:rgba(255,255,255,.32)}
+.lessons .prv.on,.lessons button[aria-pressed=true] .prv.on{background:var(--felt);color:#fff;border-color:var(--felt)}
+.lessons .del{position:absolute;top:2px;right:4px;font-style:normal;font-size:16px;line-height:1;padding:2px 5px;opacity:.55;cursor:pointer}.lessons .del:hover{opacity:1}
+.lessons .empty{color:var(--mute);font-size:14px;padding:10px 4px;grid-column:1/-1}
+.lessons b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.lessons span{font:400 13px Inter,sans-serif;color:var(--mute)}
+.lessons button[aria-pressed=true] span{color:inherit;opacity:.85}
+.stars{color:var(--felt);letter-spacing:2px}
+.stage{padding:0 max(2vw,16px) 24px}
+.inst{background:#141414;border-radius:16px;padding:12px;color:#f2f1ee}
+.inst button{background:#222;color:#f2f1ee;border-color:#3a3a3a}
+.inst button:hover{background:#2c2c2c}
+.inst button[aria-pressed=true]{background:#f2f1ee;color:#141414}
+.inst .seg{border-color:#3a3a3a}
+.inst .seg button+button{border-left-color:#3a3a3a}
+.tl{position:relative;height:44px;border:1px solid #3a3a3a;border-radius:12px;background:#1c1c1c;cursor:ew-resize;touch-action:none;overflow:hidden}
+.tl .tk{position:absolute;bottom:6px;width:1px;background:#6a6a6a}
+.tl .lp{position:absolute;top:0;bottom:0;background:rgba(200,16,46,.28);border-inline:2px solid var(--felt);display:none}
+.tl .hd{position:absolute;top:3px;bottom:3px;width:4px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px #141414}
+.tl .lb{position:absolute;top:4px;left:10px;font-size:13px;color:#c9c7c1;pointer-events:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0}
+.bar .grow{flex:1 1 0}
+.tempo{display:inline-flex;align-items:center;gap:4px}
+.tempo b{font:800 18px Archivo,Inter,sans-serif;min-width:58px;text-align:center}
+.tempo button{width:44px;justify-content:center;padding:0;border-radius:50%}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+#play{background:var(--felt);border-color:var(--felt);min-width:110px;justify-content:center}
+#play:hover{filter:brightness(1.1)}
+.fig{position:relative;height:clamp(340px,56vh,540px);touch-action:none}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:8px}
+.status{color:#c9c7c1;font-size:14px;padding-top:10px;margin:0}
+.score{display:flex;align-items:baseline;gap:12px;margin:4px 0 8px}
+.score strong{font:800 56px/1 Archivo,Inter,sans-serif}
+.score .stars{font-size:22px}
+.hands{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;margin:8px 0 12px;font-size:15px}
+.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%}
+.advice{margin:0;padding-left:20px}
+.advice li{margin-bottom:8px}
+.note{font-size:13px;color:var(--mute);margin:0;padding:0 max(2vw,16px) 32px}
+.ov{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(460px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--bg);color:var(--ink);border-radius:14px;padding:14px 18px;box-shadow:0 12px 32px rgba(0,0,0,.45);z-index:2}
+.ov[hidden]{display:none}
+.ov .x{position:absolute;top:6px;right:6px;width:40px;min-height:40px;justify-content:center;padding:0;border:0;background:none;color:var(--ink);font-size:22px}
+kbd{font:600 13px Inter,sans-serif;border:1px solid var(--line);border-radius:4px;padding:0 5px;background:var(--bg)}
+@media(max-width:600px){.top{padding-top:14px;gap:10px}h1{font-size:30px}h1 small{display:none}.lessons{padding-bottom:10px}.lessons button{min-width:150px;padding:6px 12px}.fig{height:min(440px,62svh)}.inst{padding:8px;border-radius:12px}.bar{gap:6px}.bar .grow{display:none}.ctl button,.file{min-height:40px;padding:0 11px}}
+/* ordinateur : tout tient dans la fenêtre, clavier compris, sans faire défiler la page */
+@media(min-width:900px) and (min-height:540px){
+html:not(.phone) body{min-height:100svh;display:flex;flex-direction:column}
+html:not(.phone) .top{padding-block:12px 10px;align-items:center}html:not(.phone) h1{font-size:30px}html:not(.phone) h1 small{display:none}
+html:not(.phone) .lessons{flex:none;padding-bottom:10px}
+html:not(.phone) .stage{flex:1 0 auto;display:flex;flex-direction:column;padding-bottom:8px}
+html:not(.phone) .inst{flex:1 0 auto;display:flex;flex-direction:column}
+html:not(.phone) .tl{flex:none;height:36px}
+html:not(.phone) .bar button{min-height:38px;padding:0 12px;font-size:14px}html:not(.phone) .tempo button{width:38px;padding:0}
+html:not(.phone) .fig{flex:1 0 280px;height:auto}
+html:not(.phone) .status{padding-top:6px}html:not(.phone) .note{padding-bottom:10px}
+}
+#menuBtn,.s{display:none}
+.sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.sheet[hidden]{display:none}
+#updBtn[hidden]{display:none}#updBtn{background:#ff8a2a;color:#111;border-color:#ff8a2a}
+.sheetHead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:8px}
+.sheetHead b{font:800 22px Archivo,Inter,sans-serif}
+.sheet .top{padding:0 0 12px}.sheet h1{display:none}
+.sheet{overflow-x:hidden}
+.sheet .libBar{padding:0 0 10px}
+.sheet .lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));overflow:visible;padding:0 0 12px}
+.sheet .lessons button{min-width:0;max-width:100%;overflow:hidden;padding-right:42px}
+.sheet .lessons b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;overflow-wrap:anywhere;font-size:14px}
+.sheet .lessons button>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lessons button.mine{padding-right:28px}
+.lessons .grp{display:none}
+.sheet .lessons .grp{display:block;grid-column:1/-1;margin:10px 0 0;font:700 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.sheet .lessons .grp:first-child{margin-top:0}
+.sheetSub{font:700 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:6px 0 10px}
+.secs{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:12px}
+.sheet .note{padding:0}
+html.phone,html.phone body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.phone .stage{padding:0}
+html.phone .inst{position:fixed;inset:0;z-index:5;border-radius:0;display:flex;flex-direction:column;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+html.phone .tl{height:30px;flex:none}
+html.phone .bar{flex-wrap:nowrap;overflow-x:auto;padding:6px 0;gap:6px;flex:none;scrollbar-width:none}
+html.phone .bar::-webkit-scrollbar{display:none}
+html.phone .bar>*{flex:none}html.phone .bar .grow{display:none}
+html.phone .inst button{min-height:38px;padding:0 10px;font-size:14px}
+html.phone #play{min-width:44px}
+html.phone .tempo button{width:36px}html.phone .tempo b{font-size:15px;min-width:42px}
+html.phone #menuBtn{display:inline-flex}html.phone .l{display:none}html.phone .s{display:inline}
+html.phone .fig{flex:1 1 auto;height:auto;min-height:0}html.phone .status{display:none}
+/* en jouant : la trompette seule */
+#pause{display:none;position:absolute;top:10px;right:10px;z-index:1;width:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%;background:rgba(40,40,40,.7);opacity:.75}
+#pause:hover{opacity:1}
+html.focus #pause{display:inline-flex}
+html.focus,html.focus body{overflow:hidden}
+html.focus .inst{position:fixed;inset:0;z-index:15;border-radius:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+html.focus .inst>.tl,html.focus .inst>.bar,html.focus .inst>.status{display:none}
+html.focus .fig{flex:1 1 auto;height:auto;min-height:0}
+html.focus .fig canvas{border-radius:0}
+[hidden]{display:none!important}
+select,textarea,.fld{font:15px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px}
+select{max-width:220px}
+textarea:focus-visible,.fld:focus-visible,select:focus-visible{outline:3px solid var(--lh);outline-offset:1px}
+.lessons .ed{position:absolute;bottom:4px;right:8px;font-style:normal;font-size:13px;padding:2px 4px;opacity:.7;cursor:pointer}
+/* accordeur */
+.tuner{text-align:center}
+.tuner .big{font:800 64px/1 Archivo,Inter,sans-serif;margin:6px 0 0}
+.tuner .say{font-weight:600;min-height:26px;margin:6px 0 10px}
+.gauge{position:relative;height:26px;border-radius:13px;background:linear-gradient(90deg,var(--panel) 44%,color-mix(in srgb,var(--ok) 45%,var(--panel)) 44% 56%,var(--panel) 56%);border:1px solid var(--line)}
+.gauge i{position:absolute;top:-5px;bottom:-5px;left:50%;width:6px;margin-left:-3px;border-radius:3px;background:var(--mute);transition:left .12s}
+.gauge i.on{background:var(--ok)}
+.refs{display:flex;gap:8px;justify-content:center;margin-top:14px}.hint{color:var(--mute);font-size:14px;margin:12px 0}
+.ov button{background:var(--bg);color:var(--ink);border-color:var(--line)}.ov button:hover{background:var(--panel)}
+.ov button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.go{background:var(--felt);color:#fff;border-color:var(--felt)}.go:hover{background:var(--felt);filter:brightness(1.1)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}.opts button{min-height:36px;padding:0 12px;font-size:14px}.secs .opts{margin-left:0;gap:10px}.secs .opts button{min-height:44px;font-size:15px}
+/* tableau des doigtés */
+.ov h3{font:700 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:12px 0 6px}
+.chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}
+.chart button{flex-direction:column;gap:5px;padding:7px 0;justify-content:center;border-bottom:4px solid var(--c)}
+.dots{display:inline-flex;gap:4px}.dots b{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink)}.dots b.on{background:var(--ink)}
+.ov ol b{font-weight:600}
+.lessons{scroll-padding-inline:max(4vw,16px)}
+/* à gauche de la barre rouge : c'est du passé, le bouton n'y cache rien d'utile */
+#pause{right:auto;left:8px;top:12px}
+@media(min-width:900px) and (max-width:1400px){html:not(.phone) .bar{gap:6px}html:not(.phone) .bar button{padding:0 9px;font-size:13px}html:not(.phone) .tempo button{padding:0}html:not(.phone) #play{min-width:92px}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <h1>Accord Trompette<small>Jouez de la trompette, le prof écoute et corrige.</small></h1>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Entrée">
+      <button id="srcMic" aria-pressed="false" title="Le micro de l'appareil vous écoute">Trompette</button>
+      <button id="srcUi" aria-pressed="true" title="Sans trompette : on appuie sur les pistons à l'écran">Écran</button>
+    </div>
+    <select id="micDev" aria-label="Entrée son" hidden></select>
+    <div class="seg" role="group" aria-label="Mode">
+      <button id="mWait" aria-pressed="true" title="Le morceau s'arrête sur chaque note jusqu'à ce qu'elle soit jouée">Attente</button>
+      <button id="mFollow" aria-pressed="false" title="Le défilement va à votre allure et rattrape si une note a été mal captée">Suivi</button>
+      <button id="mTempo" aria-pressed="false" title="Le morceau défile, on mesure l'avance et le retard">Tempo</button>
+    </div>
+    <button id="help">Débuter</button>
+    <button id="chart">Doigtés</button>
+    <button id="tune">Accordeur</button>
+    <label class="file">Importer<input id="file" type="file" multiple accept=".mid,.midi,.json,audio/midi,application/json"></label>
+  </div>
+</header>
+<div class="libBar" id="libBar">
+  <div class="seg" role="group" aria-label="Filtre des morceaux">
+    <button id="fAll" aria-pressed="true">Tous</button>
+    <button id="fRec" aria-pressed="false">Récents</button>
+  </div>
+  <input id="lessonSearch" type="search" placeholder="Rechercher un morceau…" aria-label="Rechercher un morceau">
+  <div class="opts" id="opts" role="group" aria-label="Affichage et instrument">
+    <button id="names" aria-pressed="true" title="Écrire Do, Ré, Mi… sur les notes">Noms des notes</button>
+    <select id="key" aria-label="Trompette" title="La plus courante est en Si♭"><option value="-2">Trompette en Si♭</option><option value="0">Trompette en Ut</option></select>
+  </div>
+</div>
+<nav class="lessons" id="lessons" aria-label="Morceaux"></nav>
+<main class="stage">
+  <section class="inst" aria-label="Trompette">
+    <div class="tl" id="tl" role="slider" tabindex="0" aria-label="Position dans le morceau" aria-valuemin="0" aria-valuenow="0">
+      <span class="lb" id="tlLabel">Mesure 1</span><div class="lp" id="tlLoop"></div><div id="tlTicks"></div><div class="hd" id="tlHead"></div>
+    </div>
+    <div class="bar">
+      <button id="menuBtn" aria-label="Morceaux et réglages">☰</button>
+      <button id="updBtn" hidden title="Une nouvelle version est en ligne">↻ Mettre à jour</button>
+      <button id="restart" title="Revenir au début du morceau" aria-label="Revenir au début du morceau"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1.5" y="2" width="2.5" height="12" rx="1"/><path d="M14 3v10a.8.8 0 0 1-1.2.7L5.4 8.7a.8.8 0 0 1 0-1.4l7.4-5A.8.8 0 0 1 14 3z"/></svg></button>
+      <button id="play">▶ Lecture</button>
+      <button id="listen" aria-pressed="false">Écouter</button>
+      <div class="seg" role="group" aria-label="Affichage" id="viewSeg">
+        <button id="vLane" aria-pressed="true" title="La hauteur de la barre montre si la note est haute ou basse">Couloir</button><button id="vStaff" aria-pressed="false" title="Comme sur une partition">Portée</button>
+      </div>
+      <div class="tempo" aria-label="Tempo"><button id="tMinus" aria-label="Ralentir">−</button><b id="tVal">100%</b><button id="tPlus" aria-label="Accélérer">+</button></div>
+      <button id="metro" aria-pressed="false">Métronome</button>
+      <span class="grow"></span>
+      <div class="seg" role="group" aria-label="Hauteur du morceau" id="trSeg">
+        <button id="trDown" title="Tout le morceau un demi-ton plus bas">Plus grave</button><button id="trZero" title="Revenir à la hauteur d'origine">0</button><button id="trUp" title="Tout le morceau un demi-ton plus haut">Plus aigu</button>
+      </div>
+      <div class="seg" role="group" aria-label="Boucle" id="loopSeg">
+        <button id="loopA">A</button><button id="loopB">B</button><button id="loop" aria-pressed="false">Boucle ⟲</button>
+      </div>
+    </div>
+    <div class="fig" id="fig"><canvas id="cv" aria-label="Notes qui défilent, pistons de la trompette et hauteurs possibles"></canvas><button id="pause" title="Pause (Espace ou Échap)" aria-label="Pause">❚❚</button><div class="ov" id="ov" hidden><button class="x" id="ovX" aria-label="Fermer">×</button><div id="report" aria-live="polite"></div></div></div>
+    <p class="status" id="status"></p>
+  </section>
+</main>
+<div class="sheet" id="sheet" hidden role="dialog" aria-label="Morceaux et réglages"><div class="sheetHead"><b>Morceaux</b><button id="sheetX">Fermer</button></div><div id="sheetBody"></div></div>
+<p class="note">Sans trompette : touchez les pistons puis une marche, ou tenez <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> et soufflez avec <kbd>Q</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd>, du grave à l'aigu. <kbd>Entrée</kbd> joue la note affichée. <kbd>Espace</kbd> : lecture ou pause. Flèches : mesure précédente ou suivante. Le micro demande une page en https ou en localhost.</p>
+<script>
+{
+const $=s=>document.querySelector(s);
+const NM=['Do','Do♯','Ré','Mi♭','Mi','Fa','Fa♯','Sol','La♭','La','Si♭','Si'];
+const pc=m=>((m%12)+12)%12,nm=m=>NM[pc(m)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>performance.now()/1000;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+
+/* ---------- trompette ----------
+   Partout dans le code, `m` est la note ÉCRITE pour trompette, en numéro MIDI (60 = Do grave, sans piston).
+   La trompette en Si♭ sonne deux demi-tons plus bas : `snd(m)` donne la note réelle, seulement pour le son et le micro.
+   Un doigté est une chaîne : '' = à vide, '13' = pistons 1 et 3. */
+const LO=54,HI=84; // du Fa♯ grave au contre-ut
+const FING=['123','13','23','12','1','2','','123','13','23','12','1','2','','23','12','1','2','','12','1','2','','1','2','','23','12','1','2','']; // de LO à HI
+const fing=m=>FING[m-LO]??'';
+const DROP={'':0,2:1,1:2,12:3,23:4,13:5,123:6}; // demi-tons descendus par chaque doigté
+const OPEN=[60,67,72,76,79,84]; // ce que les lèvres donnent sans piston, du grave à l'aigu
+const steps=v=>OPEN.map(m=>m-DROP[v]); // les notes possibles avec ce doigté
+const FC={'':'#f2bd3a',2:'#5b9bff',1:'#ec6fb4',12:'#3fc3d4',23:'#a78bfa',13:'#f58a3c',123:'#d9cdb4'}; // une couleur par doigté ; rouge et vert restent réservés au jugement
+const col=m=>FC[fing(m)];
+const snd=m=>m+S.key;
+const vTxt=v=>v?`piston${v.length>1?'s':''} ${[...v].join(v.length>2?', ':' et ').replace(/, (\d)$/,' et $1')}`:'aucun piston';
+const place=m=>nm(m)+(m<60?' grave':m>=79?' très aigu':m>=71?' aigu':'');
+
+/* ---------- morceaux ----------
+   {t, bpm, meas, notes:[[note écrite, début, durée],…]}, en temps. En option : m0 (levée, en temps), lv, tip. */
+const mel=(a,b=0)=>a.flatMap(([m,d])=>{const n=m?[[m,b,d]]:[];b+=d;return n});
+const rep=(a,n)=>Array.from({length:n},()=>a).flat();
+const luneA=[[60,1],[60,1],[60,1],[62,1],[64,2],[62,2],[60,1],[64,1],[62,1],[62,1],[60,4]];
+const odeA=[[64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],[60,1],[60,1],[62,1],[64,1]],ode1=[...odeA,[64,1.5],[62,.5],[62,2]],ode2=[...odeA,[62,1.5],[60,.5],[60,2]];
+const viveA=[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5]];
+const nuitA=[[62,1.5],[64,.5],[62,1],[59,3]],nuitB=[[64,2],[64,1],[67,1.5],[66,.5],[64,1],...nuitA];
+const LESSONS=[
+ {id:'son',t:'Première note tenue',lv:'Débutant',bpm:60,meas:4,notes:mel(rep([[67,4],[0,4]],4)),tip:'Le Sol, sans piston. Lèvres jointes, coins de la bouche fermes, soufflez comme pour refroidir une soupe. Si le son est trop grave, soufflez plus vite.'},
+ {id:'deux',t:'Deux notes sans piston',lv:'Débutant',bpm:60,meas:4,notes:mel(rep([[67,2],[0,2],[60,2],[0,2]],4)),tip:'Do et Sol ont le même doigté : seules les lèvres et la vitesse de l\'air changent.'},
+ {id:'descente',t:'Sol, Fa, Mi',lv:'Débutant',bpm:60,meas:4,notes:mel([[67,2],[0,2],[65,2],[0,2],[64,2],[0,2],[65,2],[0,2],[67,1],[65,1],[64,2],[64,1],[65,1],[67,2]]),tip:'Appuyez le piston jusqu\'en bas, d\'un coup, du bout du doigt.'},
+ {id:'cinq',t:'Les cinq premières notes',lv:'Débutant',bpm:60,meas:4,notes:mel([[60,1],[62,1],[64,1],[65,1],[67,2],[0,2],[67,1],[65,1],[64,1],[62,1],[60,2],[0,2],[60,1],[64,1],[67,1],[64,1],[60,4]]),tip:'Ces cinq notes suffisent pour « Au clair de la lune » et presque toute l\'« Ode à la joie ». Le Ré sonne un peu haut : sortez légèrement la coulisse du troisième piston.'},
+ {id:'langue',t:'Coups de langue',lv:'Débutant',bpm:70,meas:4,notes:mel([...rep([[67,1]],4),[67,2],[0,2],...rep([[65,.5]],4),[65,2],...rep([[64,1]],2),...rep([[64,.5]],2),[64,1],[67,1],[65,1],[64,2]]),tip:'Dites « tu » à chaque note. La langue sépare les notes, l\'air ne s\'arrête pas.'},
+ {id:'lune',t:'Au clair de la lune',lv:'Débutant',bpm:80,meas:4,notes:mel([...luneA,...luneA,[62,1],[62,1],[62,1],[62,1],[57,2],[57,2],[62,1],[60,1],[59,1],[57,1],[55,4],...luneA]),tip:'Respirez à la fin de chaque phrase, toutes les quatre mesures.'},
+ {id:'ode',t:'Ode à la joie',lv:'Débutant',bpm:90,meas:4,notes:mel([...ode1,...ode2,[62,1],[62,1],[64,1],[60,1],[62,1],[64,.5],[65,.5],[64,1],[60,1],[62,1],[64,.5],[65,.5],[64,1],[62,1],[60,1],[62,1],[55,2],...ode2]),tip:'Beethoven. Le rythme pointé, note longue puis courte, est le piège : allongez la première.'},
+ {id:'jacques',t:'Frère Jacques',lv:'Facile',bpm:90,meas:4,notes:mel([...rep([[60,1],[62,1],[64,1],[60,1]],2),...rep([[64,1],[65,1],[67,2]],2),...rep([[67,.5],[69,.5],[67,.5],[65,.5],[64,1],[60,1]],2),...rep([[60,1],[55,1],[60,2]],2)]),tip:'Pour le Sol grave de la fin, relâchez les lèvres et soufflez large.'},
+ {id:'saints',t:'When the Saints Go Marching In',lv:'Facile',bpm:110,meas:4,m0:3,notes:mel([[60,1],[64,1],[65,1],[67,4],[0,1],[60,1],[64,1],[65,1],[67,4],[0,1],[60,1],[64,1],[65,1],[67,2],[64,2],[60,2],[64,2],[62,4],[0,1],[64,1],[64,1],[62,1],[60,3],[60,1],[64,2],[67,1],[67,1],[67,1],[65,3],[0,2],[64,1],[65,1],[67,2],[64,2],[60,2],[62,2],[60,4]]),tip:'Le classique de la Nouvelle-Orléans. Tenez les notes longues jusqu\'au bout.'},
+ {id:'vive',t:'Vive le vent, refrain',lv:'Facile',bpm:110,meas:4,notes:mel([...viveA,[64,1],[62,1],[62,1],[64,1],[62,2],[67,2],...viveA,[67,1],[67,1],[65,1],[62,1],[60,4]]),tip:'Beaucoup de notes répétées : c\'est la langue qui travaille.'},
+ {id:'anniv',t:'Joyeux anniversaire',lv:'Facile',bpm:90,meas:3,m0:1,notes:mel([[60,.75],[60,.25],[62,1],[60,1],[65,1],[64,2],[60,.75],[60,.25],[62,1],[60,1],[67,1],[65,2],[60,.75],[60,.25],[72,1],[69,1],[65,1],[64,1],[62,1],[70,.75],[70,.25],[69,1],[65,1],[67,1],[65,2]]),tip:'Le grand saut vers le Do aigu, troisième phrase : prenez une vraie respiration juste avant.'},
+ {id:'nuit',t:'Douce nuit',lv:'Moyen',bpm:80,meas:3,notes:mel([...nuitA,...nuitA,[69,2],[69,1],[66,3],[67,2],[67,1],[62,3],...nuitB,...nuitB,[69,2],[69,1],[72,1.5],[69,.5],[66,1],[67,3],[71,3],[67,1],[62,1],[59,1],[62,1.5],[60,.5],[57,1],[55,3]]),tip:'Tout doux et lié. Le Si aigu tenu est la note difficile.'},
+ {id:'taps',t:'Taps, sonnerie de clairon',lv:'Moyen',bpm:50,meas:4,m0:1,notes:mel([[67,.75],[67,.25],[72,3],[67,.75],[72,.25],[76,3],...rep([[67,.75],[72,.25],[76,1]],2),[67,.75],[72,.25],[76,3],[72,.75],[76,.25],[79,2],[76,1],[72,1],[67,3],[67,.75],[67,.25],[72,3]]),tip:'Aucun piston du début à la fin : tout se fait avec les lèvres et l\'air. Le Sol aigu demande quelques mois de travail.'},
+ {id:'souplesse',t:'Souplesse des lèvres',lv:'Facile',bpm:60,meas:4,notes:mel([67,66,65,64,63,62,61].flatMap(m=>[[m,1],[m-7,1],[m,1],[m-7,1]])),tip:'Deux notes par doigté, sans bouger les doigts dans la mesure. Liez-les : l\'air ne s\'arrête pas.'},
+ {id:'gamme',t:'Gamme de Do',lv:'Facile',bpm:70,meas:4,notes:mel([60,62,64,65,67,69,71,72,72,71,69,67,65,64,62].map(m=>[m,1]).concat([[60,1]])),tip:'En montant, gardez l\'appui de l\'embouchure léger : plus d\'air, pas plus de pression.'},
+ {id:'gammesol',t:'Gamme de Sol',lv:'Facile',bpm:70,meas:4,notes:mel([55,57,59,60,62,64,66,67,67,66,64,62,60,59,57].map(m=>[m,1]).concat([[55,1]])),tip:'Une gamme confortable, sans aigu. Le Fa♯ se joue avec le piston 2.'},
+ {id:'arpege',t:'Arpège de Do',lv:'Facile',bpm:70,meas:4,notes:mel([[60,1],[64,1],[67,1],[72,1],[67,1],[64,1],[60,2]]),tip:'Entendez la note dans votre tête avant de la jouer.'},
+ {id:'blues',t:'Gamme blues de Do',lv:'Moyen',bpm:80,meas:4,notes:mel([60,63,65,66,67,70,72,72,70,67,66,65,63].map((m,i)=>[m,i===6?2:1]).concat([[60,2]])),tip:'Les notes des solos de blues. Une fois les doigts sûrs, changez l\'ordre.'},
+ {id:'chroma',t:'Gamme chromatique',lv:'Moyen',bpm:70,meas:4,notes:mel([...Array(13).keys()].map(i=>[60+i,1]).concat([...Array(12).keys()].map(i=>[71-i,i===11?4:1])).map(([m,d],i)=>[m,i===12?1:d])),tip:'Les sept doigtés dans l\'ordre. Quand elle est fluide, tous les morceaux deviennent plus faciles.'},
+];
+function build(l){
+  l.m0=l.m0||0;l.meas=l.meas||4;l.bpm=l.bpm||80;l.tip=l.tip||'Commencez en mode Attente, à 60 %.';l._bs=null;
+  const hs=l.notes.map(n=>n[0]),lo=Math.min(...hs),hi=Math.max(...hs);
+  l.tr=Math.max(LO-lo,Math.min(HI-hi,trs[l.id]||0));l.lim=[LO-lo,HI-hi];
+  const G=l.notes.map(([m,b,d])=>({m:m+l.tr,b,d})).sort((x,y)=>x.b-y.b||y.m-x.m).filter((g,i,a)=>!i||g.b-a[i-1].b>.02);
+  G.forEach((g,i)=>{if(G[i+1])g.d=Math.min(g.d,G[i+1].b-g.b)});
+  l.G=G;l.lo=lo+l.tr;l.hi=hi+l.tr;const end=Math.max(...G.map(g=>g.b+g.d));l.beats=Math.max(end,(Math.ceil((end-l.m0)/l.meas-1e-6))*l.meas+l.m0);
+  const ds=G.map((g,i)=>(G[i+1]?.b??g.b+g.d)-g.b).sort((a,b)=>a-b);l.view=Math.max(3,Math.min(8,ds[ds.length>>1]*8));
+  return l;
+}
+let best=store.get('trompette.best',{});const trs=store.get('trompette.tr',{});
+const S={lesson:null,mode:'wait',pct:100,src:'ui',view:store.get('trompette.view','lane'),metro:false,loop:false,A:null,B:null,names:store.get('trompette.names',true),key:store.get('trompette.key',-2),dev:store.get('trompette.dev',''),v:''};
+const P={pos:0,playing:false,demo:false,res:[],extra:0,hold:null,count:null,done:false,last:now(),err:null,errs:[],v:1,lastG:null,glide:null,lastOk:-9,cur:-1,ui:null};
+const dbg=window.trompetteDebug={P,S,LESSONS,build,fing,steps};
+const bpmE=()=>S.lesson.bpm*S.pct/100;
+
+/* ---------- son : trompette (échantillons CC-BY 3.0, voir README) ---------- */
+let ac=null,bus0=null,outTap=null,lastToneAt=-9;const appTones={};
+const SAMPLES=[[53,'F3'],[57,'A3'],[63,'Ds4'],[67,'G4'],[70,'As4'],[74,'D5'],[77,'F5'],[81,'A5']];
+const rawSamples=new Map(),decodedSamples=new Map(),decodingSamples=new Set(),activeVoices=new Set();
+let samplesPrefetched=false;
+function nearestSample(m){
+  let best=SAMPLES[0],bestD=Math.abs(m-best[0]);
+  for(const s of SAMPLES){const d=Math.abs(m-s[0]);if(d<bestD){best=s;bestD=d}}
+  return best;
+}
+function prefetchSamples(){
+  if(samplesPrefetched)return;
+  samplesPrefetched=true;
+  SAMPLES.forEach(([,name])=>{
+    fetch(`sons/${name}.mp3`).then(r=>r.ok?r.arrayBuffer():null).then(ab=>{
+      if(!ab)return;
+      rawSamples.set(name,ab);
+      if(ac)decodeSample(name);
+    }).catch(()=>{});
+  });
+}
+function decodeSample(name){
+  if(!ac||decodedSamples.has(name)||decodingSamples.has(name))return;
+  const raw=rawSamples.get(name);
+  if(!raw)return;
+  decodingSamples.add(name);
+  ac.decodeAudioData(raw.slice(0)).then(buf=>{
+    decodedSamples.set(name,buf);
+    decodingSamples.delete(name);
+  }).catch(()=>{decodingSamples.delete(name)});
+}
+function makeRoomIR(c,dur=1.15,decay=3.2){
+  const len=Math.floor(c.sampleRate*dur),ir=c.createBuffer(2,len,c.sampleRate);
+  for(let ch=0;ch<2;ch++){
+    const d=ir.getChannelData(ch);
+    let lp=0;
+    for(let i=0;i<len;i++){
+      const env=Math.pow(1-i/len,decay);
+      const wn=(Math.random()*2-1)*env;
+      lp=lp*.72+wn*.28;
+      d[i]=lp;
+    }
+  }
+  return ir;
+}
+function initBus(c){
+  if(bus0)return bus0;
+  const input=c.createGain();
+  const comp=c.createDynamicsCompressor();
+  comp.threshold.value=-14;comp.knee.value=14;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.25;
+  const dry=c.createGain();dry.gain.value=1.0;
+  const wet=c.createGain();wet.gain.value=.22;
+  const master=c.createGain();master.gain.value=1.5;
+  input.connect(dry).connect(comp);
+  try{
+    const conv=c.createConvolver();conv.buffer=makeRoomIR(c);
+    input.connect(conv).connect(wet).connect(comp);
+  }catch(e){}
+  // au-delà de 1, la carte son coupe net le sommet des ondes et ça grésille : les crêtes sont arrondies avant d'y arriver
+  const half=c.createGain();half.gain.value=.5;
+  const soft=c.createWaveShaper(),N=4097,cu=new Float32Array(N),K=.7;
+  for(let i=0;i<N;i++){const x=(i/(N-1)*2-1)*2,a=Math.abs(x);cu[i]=Math.sign(x)*(a<=K?a:K+(.98-K)*Math.tanh((a-K)/(.98-K)))}
+  soft.curve=cu;
+  comp.connect(master).connect(half).connect(soft).connect(c.destination);
+  outTap=c.createAnalyser();outTap.fftSize=2048;soft.connect(outTap);
+  bus0=input;
+  return bus0;
+}
+/* iPhone : le son Web Audio suit le bouton silencieux ; sur macOS on ne touche pas à audioSession */
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function setAudioSession(t){if(!isIOS)return;try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch(e){}}
+const actx=()=>{
+  if(ac&&ac.state==='closed'){ac=null;bus0=null;decodedSamples.clear();decodingSamples.clear()}
+  if(!ac){
+    setAudioSession('playback');
+    // sur ordinateur, 40 ms de réserve : avec la réserve minimale, un processeur occupé laisse des trous dans le son
+    ac=new (window.AudioContext||window.webkitAudioContext)(isIOS?{}:{latencyHint:.04});
+    initBus(ac);
+    prefetchSamples();
+    rawSamples.forEach((_,name)=>decodeSample(name));
+  }
+  if(ac.state!=='running')ac.resume().catch(()=>{});
+  return ac;
+};
+const wakeAudio=()=>{
+  try{
+    const c=actx();
+    if(c.state!=='running'){
+      c.resume().catch(()=>{});
+      const b=c.createBuffer(1,1,c.sampleRate||44100),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);
+    }
+  }catch(e){}
+};
+['mousedown','click','touchend','keydown'].forEach(ev=>addEventListener(ev,wakeAudio,{capture:true}));
+/* Empêche la mise en veille de l'écran pendant l'écoute, la lecture ou un aperçu (Screen Wake Lock API) */
+let wakeLock=null,wakeBusy=false;
+async function syncWakeLock(){
+  const need=Boolean(P.playing||P.demo);
+  if(!need){
+    if(wakeLock){const wl=wakeLock;wakeLock=null;wl.release().catch(()=>{})}
+    return;
+  }
+  if(!navigator.wakeLock||wakeLock||wakeBusy||document.visibilityState!=='visible')return;
+  wakeBusy=true;
+  try{
+    const wl=await navigator.wakeLock.request('screen');
+    if(!(P.playing||P.demo)){wl.release().catch(()=>{});return}
+    wakeLock=wl;
+    wl.addEventListener('release',()=>{if(wakeLock===wl)wakeLock=null});
+  }catch(e){}finally{wakeBusy=false}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(ac)wakeAudio();syncWakeLock()}});
+/* Le navigateur (Safari surtout) peut laisser un contexte audio « en marche » mais muet après une pause.
+   Après chaque départ on vérifie que l'horloge audio avance et qu'un signal sort ; sinon on reconstruit la sortie. */
+let watchId=0;
+function watchSound(){
+  const id=++watchId,c0=ac,t0=ac?ac.currentTime:0,w0=now();const b=new Float32Array(2048);
+  const step=()=>{
+    if(id!==watchId||!P.playing||ac!==c0)return;
+    let peak=0;if(outTap){outTap.getFloatTimeDomainData(b);for(const v of b)if(Math.abs(v)>peak)peak=Math.abs(v)}
+    const el=now()-w0,stuck=el>.6&&(ac.state!=='running'||ac.currentTime-t0<.1),since=now()-lastToneAt,mute=el>.6&&lastToneAt>w0-.05&&since>.3&&since<1.2&&activeVoices.size>0&&!(peak>1e-5);
+    if(stuck||mute){rebuildAudio();return}
+    if(el<5)setTimeout(step,60);
+  };
+  setTimeout(step,60);
+}
+function rebuildAudio(){
+  const old=ac,mic=!!an;
+  ac=null;bus0=null;outTap=null;an=null;activeVoices.clear();decodedSamples.clear();decodingSamples.clear();
+  if(old)old.close().catch(()=>{});
+  dbg.rebuilt=(dbg.rebuilt||0)+1;
+  const c=actx();
+  if(mic&&micStream)attachMic(c);
+}
+function stopAllTones(){
+  if(!ac)return;
+  const t=ac.currentTime;
+  activeVoices.forEach(v=>{
+    try{
+      v.g.gain.cancelScheduledValues(t);
+      v.g.gain.setValueAtTime(Math.max(.0005,v.g.gain.value),t);
+      v.g.gain.exponentialRampToValueAtTime(.0005,t+.12);
+      v.src.stop(t+.15);
+    }catch(e){}
+  });
+  activeVoices.clear();
+}
+function _playToneNow(c,m,when,dur,vol,vel){
+  const t=c.currentTime+Math.max(0,when)+.012,bus=initBus(c);
+  const [baseM,name]=nearestSample(m);
+  const buf=decodedSamples.get(name);
+  const vNorm=Math.max(.3,Math.min(1.3,(vel||85)/85));
+  const gainLvl=Math.min(1.4,vol*vNorm);
+  const hold=Math.max(.08,Math.min(4.7,dur));
+  const release=.12;
+  if(buf){
+    const src=c.createBufferSource();
+    src.buffer=buf;
+    src.playbackRate.value=2**((m-baseM)/12);
+    const filt=c.createBiquadFilter();
+    filt.type='lowpass';
+    filt.frequency.value=Math.min(18000,3200+vNorm*12000+(m-21)*45);
+    const g=c.createGain();
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.linearRampToValueAtTime(gainLvl,t+.012);
+    g.gain.setValueAtTime(gainLvl,t+hold);
+    g.gain.exponentialRampToValueAtTime(.0008,t+hold+release);
+    let tail=g;
+    if(c.createStereoPanner){
+      const pan=c.createStereoPanner();
+      pan.pan.value=0;
+      g.connect(pan).connect(bus);
+      tail=pan;
+    }else g.connect(bus);
+    src.connect(filt).connect(g);
+    const voice={src,g};
+    activeVoices.add(voice);
+    src.onended=()=>{activeVoices.delete(voice);try{src.disconnect();filt.disconnect();g.disconnect();if(tail!==g)tail.disconnect()}catch(e){}};
+    src.start(t);
+    src.stop(t+Math.min(buf.duration/src.playbackRate.value,hold+release+.05));
+    return;
+  }
+  decodeSample(name);
+  /* Repli doux pendant les toutes premières millisecondes avant décodage des samples */
+  const f=440*2**((m-69)/12),len=Math.max(.35,Math.min(2.5,hold+release));
+  const filt=c.createBiquadFilter();filt.type='lowpass';filt.frequency.setValueAtTime(Math.min(6000,f*5),t);filt.frequency.exponentialRampToValueAtTime(Math.max(400,f*1.4),t+len);
+  const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(gainLvl*.32,t+.004);g.gain.exponentialRampToValueAtTime(.0008,t+len);
+  filt.connect(g).connect(bus);
+  [[1,'triangle',.8],[2,'sine',.25]].forEach(([h,ty,a])=>{const o=c.createOscillator(),og=c.createGain();o.type=ty;o.frequency.value=f*h;og.gain.value=a;o.connect(og).connect(filt);o.start(t);o.stop(t+len+.04)});
+}
+function tone(m,when=0,dur=1,vol=.75,vel=85){
+  lastToneAt=now();appTones[m]=now()+Math.min(6,dur);
+  try{
+    const c=actx();
+    if(c.state!=='running'){
+      c.resume().then(()=>{try{_playToneNow(c,m,when,dur,vol,vel)}catch(e){console.warn('tone:',e)}}).catch(()=>{});
+      return;
+    }
+    _playToneNow(c,m,when,dur,vol,vel);
+  }catch(e){console.warn('tone:',e)}
+}
+function click(acc){
+  try{const c=actx(),t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.value=acc?1600:1100;
+    g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.06)}catch(e){}
+}
+
+
+/* ---------- micro ---------- */
+let an=null,micStream=null,micZero=null,raw=null,muteUntil=0;
+const det={},hits=dbg.hits=[]; // hits : dernières notes entendues et décision prise
+function detReset(){Object.assign(det,{w:null,rms:0,floor:.0005,env:[],run:null,cur:null,on:null,quiet:0,zero:0,resume:0,off:0,devs:[],trail:[],tun:[],last:now()})}
+detReset();
+const micOpts=()=>({echoCancellation:false,noiseSuppression:false,autoGainControl:false,...(S.dev?{deviceId:{ideal:S.dev}}:{})});
+async function startMic(){
+  const alive=micStream&&micStream.getAudioTracks().some(t=>t.readyState==='live');
+  if(an&&alive&&ac&&an.context===ac){if(ac.state!=='running')await ac.resume().catch(()=>{});return true}
+  if(!navigator.mediaDevices?.getUserMedia)return false;
+  try{
+    setAudioSession('play-and-record');
+    const st=await navigator.mediaDevices.getUserMedia({audio:micOpts()});
+    const c=actx();if(c.state!=='running')await c.resume();
+    micStream=st;attachMic(c);muteUntil=0;listDevices();
+    return true;
+  }catch(e){setAudioSession('playback');return false}
+}
+// plusieurs entrées (micro interne, micro externe) : on laisse choisir
+async function listDevices(){
+  try{
+    const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId),cur=micStream?.getAudioTracks()[0]?.getSettings?.().deviceId||S.dev;
+    $('#micDev').innerHTML=ds.map((d,i)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===cur?'selected':''}>${esc(d.label||'Entrée '+(i+1))}</option>`).join('');$('#micDev').hidden=ds.length<2;
+  }catch(e){}
+}
+navigator.mediaDevices?.addEventListener?.('devicechange',()=>{if(micStream)listDevices()});
+$('#micDev').onchange=async e=>{S.dev=e.target.value;store.set('trompette.dev',S.dev);micStream?.getTracks().forEach(t=>t.stop());micStream=null;an=null;if(await useMic())setStatus('Entrée changée : jouez une note pour vérifier.')};
+const N_AN=2048; // 43 ms à 48 kHz : assez pour le Fa♯ grave, assez court pour répondre vite
+function attachMic(c){
+  an=c.createAnalyser();an.fftSize=N_AN;
+  c.createMediaStreamSource(micStream).connect(an);
+  /* Safari/WebKit : un AnalyserNode non relié à destination peut rester figé à zéro ; un GainNode à 0 garantit le flux sans larsen */
+  micZero=c.createGain();micZero.gain.value=0;an.connect(micZero);micZero.connect(c.destination);
+  raw=new Float32Array(N_AN);detReset();
+}
+/* Hauteur du son (méthode YIN) : on cherche le plus petit décalage qui superpose l'onde à elle-même. Une trompette ne joue
+   qu'une note à la fois et son onde est très régulière. Rend [fréquence, irrégularité], ou null pour un bruit. */
+const yd=new Float32Array(700);
+function yin(x,sr,thr){
+  const lo=Math.max(2,Math.floor(sr/1150)),hi=Math.min(yd.length-2,Math.ceil(sr/140)),n=x.length-hi-1;let run=0;
+  for(let t=1;t<=hi+1;t++){let s=0;for(let i=0;i<n;i++){const v=x[i]-x[i+t];s+=v*v}run+=s;yd[t]=run?s*t/run:1}
+  for(let t=lo;t<=hi;t++)if(yd[t]<thr){
+    while(t<hi&&yd[t+1]<yd[t])t++;
+    const a=yd[t-1],b=yd[t],c=yd[t+1],den=a+c-2*b;return [sr/(den?t+(a-c)/(2*den):t),b];
+  }
+  return null;
+}
+/* ---------- écoute ----------
+   1. À chaque image : la hauteur `w` (note écrite, à virgule) et l'enveloppe `env` (niveau, toutes les 11 ms, lissé sur 21).
+   2. Une NOTE commence quand la hauteur est stable depuis `stable` secondes, et qu'elle est nouvelle : silence avant,
+      hauteur différente (notes liées), ou coup de langue (creux puis remontée du niveau).
+   3. `heardNote` la compare à la partition. Fausse, elle n'est annoncée qu'après `wrong` secondes : une attaque peut glisser. */
+const HW={gate:.0015,noise:4,thr:.2,stable:.045,wrong:.15,change:.6,tongue:1.9,shake:2.8,off:.35};
+const LAG=.08; // retard habituel entre l'attaque et l'heure mesurée, retiré en Tempo
+function listenFrame(){
+  if(!an||!ac)return;
+  const t=now(),dt=Math.min(.1,t-det.last);det.last=t;
+  if(ac.state!=='running'){if(t-det.resume>1){det.resume=t;ac.resume().catch(()=>{})}return}
+  an.getFloatTimeDomainData(raw);const sr=ac.sampleRate,B=512;let tot=0;
+  for(let k=raw.length/B-1,j=0;j<=k;j++){let s=0;for(let i=j*B;i<(j+1)*B;i++)s+=raw[i]*raw[i];tot+=s;const at=t-(k-j+.5)*B/sr,E=det.env;if(!E.length||at>E[E.length-1].t+B/sr*.6)E.push({t:at,l:Math.sqrt((s+(det.pe??s))/B/2)});det.pe=s}
+  while(det.env.length&&t-det.env[0].t>.45)det.env.shift();
+  const rms=det.rms=Math.sqrt(tot/raw.length);
+  if(rms>0)det.zero=0;else if(!det.zero)det.zero=t;else if(t-det.zero>2){det.zero=1e12;setStatus('Le micro est ouvert mais ne reçoit aucun son. Vérifiez l\'entrée choisie.')}
+  det.floor=rms<det.floor?det.floor*.8+rms*.2:Math.min(.004,det.floor*1.001+1e-8); // bruit de fond
+  const y=rms>Math.max(HW.gate,det.floor*HW.noise)&&t>=muteUntil?yin(raw,sr,HW.thr):null;
+  const w=y?69+12*Math.log2(y[0]/440)-S.key:null;det.w=w===null?null:w-det.off;
+  if(tunerOn)tunerFrame(w,t);
+  if(P.playing&&!P.demo){det.trail.push({b:P.pos,w:det.w});if(det.trail.length>400)det.trail.shift()}
+  if(w===null){det.run=null;if(!det.quiet)det.quiet=t;if(t-det.quiet>.05)det.cur=null;return}
+  det.quiet=0;
+  tongue(t);
+  const r=det.run;if(!r||Math.abs(det.w-r.w)>.4)det.run={w:det.w,t0:t};else r.w+=(det.w-r.w)*.3;
+  const R=det.run,c=det.cur,since=Math.max(R.t0,det.on&&det.on>R.t0?det.on:0);
+  if(t-since>=HW.stable&&(!c||Math.abs(R.w-c.m)>HW.change||(det.on&&det.on>c.t0+.08))){
+    const m=Math.round(R.w),n=det.cur={m,t0:since-(since===R.t0?.02:0),slur:!!c&&!(det.on>c.t0+.08),judged:false};
+    if(live()&&n.t0>=muteUntil){n.judged=heardNote(m,n.t0);if(n.judged)log(t,{m,how:'oui',slur:n.slur,ms:Math.round((t-n.t0)*1000)})}else n.judged=true;
+  }
+  const n=det.cur;
+  if(n&&!n.judged&&t-n.t0>HW.wrong&&Math.abs(R.w-n.m)<.5){n.judged=true;if(live()){log(t,{m:n.m,how:'non',want:S.lesson.G[expected()]?.m});wrongNote(n.m)}}
+  // tenue et justesse de la note en cours
+  const k=P.cur,g=S.lesson.G[k];
+  if(live()&&g&&n&&n.m===g.m&&Math.abs(det.w-g.m)<.6&&P.res[k].ok){const x=P.res[k];x.held+=dt;if(t-n.t0>.12)x.cents.push((w-g.m)*100);
+    if(x.held>.25&&!x.dev){x.dev=true;det.devs.push(median(x.cents)/100);if(det.devs.length>8)det.devs.shift();if(det.devs.length>2)det.off=Math.max(-HW.off,Math.min(HW.off,median(det.devs)))}} // trompette accordée un peu haut ou bas : on suit
+}
+// Coup de langue : le niveau tombe puis remonte, sans que la hauteur change. Un son tenu tremble aussi, jusqu'à 2,5 fois sur les
+// enregistrements : on est donc plus exigeant quand la durée écrite ne laisse pas attendre une nouvelle note.
+function tongue(t){
+  const E=det.env,l=E[E.length-1].l;let a=null;for(const e of E)if(t-e.t<.16&&(!a||e.l<a.l))a=e;
+  if(!a||a.t<(det.on||0)+.07)return;
+  let b=0;for(const e of E)if(e.t<a.t&&a.t-e.t<.25)b=Math.max(b,e.l);
+  const g=S.lesson.G[P.cur],u=g&&det.cur?(a.t-det.cur.t0)/(g.d*60/bpmE()):1,need=u>.4&&u<1.8?HW.tongue:HW.shake;
+  if(l>a.l*need&&b>a.l*need)det.on=a.t+.012;
+}
+const live=()=>P.playing&&!P.demo&&!(P.count&&P.pos<P.count.end);
+const log=(t,o)=>{hits.push({t:+t.toFixed(2),...o});if(hits.length>200)hits.shift()};
+// note entendue : juste ou non ? rend true si elle a servi
+function heardNote(m,t){
+  const G=S.lesson.G;P.heard=[...(P.heard||[]),m].slice(-2);
+  if(waits()){
+    const k=nextOpen();if(k<0)return true;
+    if(G[k].m===m){hit(k,t);return true}
+    // Suivi : deux notes d'affilée qui sont la suite du morceau, le joueur a continué, on le rejoint
+    if(S.mode==='follow')for(const j of [k+2,k+3])if(G[j]&&G[j].m===m&&G[j-1].m===P.heard[0]&&P.heard.length>1&&m!==P.heard[0]){skipBefore(j);hit(j,t);return true}
+    // reprise de la note qu'on vient de jouer : le son a tremblé
+    return k>0&&G[k-1].m===m&&t-P.lastOk<.3;
+  }
+  const p=P.pos-(now()-t+LAG)*bpmE()/60,w=winBeats();let b=-1;
+  G.forEach((g,i)=>{if(open(i)&&g.m===m&&Math.abs(g.b-p)<w&&(b<0||Math.abs(g.b-p)<Math.abs(G[b].b-p)))b=i});
+  if(b<0)return false;hit(b,t);return true;
+}
+
+/* ---------- moteur : le morceau est une suite de notes G = [{m,b,d}], res[k] = ce qui s'est passé sur chacune ---------- */
+const waits=()=>S.mode!=='tempo';
+const CH_WIN=.05;
+const open=i=>!P.res[i].ok&&!P.res[i].miss;
+const winBeats=()=>{const bps=bpmE()/60;return Math.min(.35,.6/bps)*bps};
+const fresh=()=>({ok:false,wrong:[],off:null,miss:false,hold:null,auto:false,unv:false,held:0,cents:[],dev:false});
+const nextOpen=()=>{const G=S.lesson.G;for(let i=0;i<G.length;i++)if(open(i)&&G[i].b>=P.pos-CH_WIN)return i;return -1};
+function resetFrom(b){S.lesson.G.forEach((g,i)=>{if(g.b>=b-1e-6||!P.res[i])P.res[i]=fresh()});P.done=false;P.hold=null;P.extra=0;P.err=null;P.errs=P.errs.filter(e=>e.b<b-1e-6);P.lastG=null;P.glide=null;P.cur=-1;P.heard=[];det.trail=[]}
+function seek(b,quiet){
+  stopAllTones();P.pos=Math.max(0,Math.min(S.lesson.beats,b));P.from=P.pos;P.count=null;resetFrom(P.pos);if(!quiet)hideOv();
+}
+function boundaries(){const L=S.lesson;if(L._bs)return L._bs;const out=[0];for(let b=L.m0||L.meas;b<L.beats-1e-6;b+=L.meas)out.push(b);return L._bs=out}
+function measAt(b){const bs=boundaries();let k=0;for(let i=0;i<bs.length;i++){if(bs[i]<=b+1e-6)k=i;else break}return k}
+const beatNo=b=>Math.floor(b+1e-9);
+const isDown=k=>{const L=S.lesson;return ((k-L.m0)%L.meas+L.meas)%L.meas<1};
+function setPlaying(on){
+  P.playing=on;wheel=null;
+  if(!on){stopAllTones();muteUntil=Math.min(muteUntil,now()+.35)}
+  syncWakeLock();if(on)hideOv();$('#play').textContent=on?(phone?'❚❚':'❚❚ Pause'):(phone?'▶':'▶ Lecture');
+  if(!on)return;
+  actx();watchSound();P.last=now();P.lastG=null;det.cur=null;P.ui=null;
+  if(P.done||P.pos>=S.lesson.beats-1e-6)seek(0,true);
+  if(S.mode==='tempo'&&!P.demo){const n=Math.max(2,S.lesson.meas);P.count={end:P.pos,beats:n};P.pos-=n}
+  if(!P.demo)muteUntil=Math.min(muteUntil,now()+.2);
+}
+function skipBefore(k1){ // notes dépassées : manquées s'il y a eu erreur, sinon simplement non vérifiées
+  S.lesson.G.forEach((g,i)=>{if(i>=k1||!open(i)||g.b<P.pos-CH_WIN)return;const r=P.res[i];if(r.wrong.length)r.miss=true;else{r.ok=true;r.unv=true}});P.hold=null;
+}
+// la note k vient d'être jouée juste : on avance jusqu'à elle et on mesure l'allure du joueur
+function hit(k,t){
+  const g=S.lesson.G[k],r=P.res[k],bps=bpmE()/60;if(!open(k))return;
+  r.ok=true;P.lastOk=t;P.err=null;P.cur=k;P.okAt=now();
+  if(!waits()){r.off=(P.pos-(now()-t+(S.src==='mic'?LAG:0))*bps-g.b)/bps;return}
+  r.hold=P.hold===null?0:Math.max(0,t-P.hold);P.hold=null;
+  if(g.b>P.pos)P.glide=Math.max(P.glide??0,g.b);
+  if(P.lastG&&g.b>P.lastG.b+.05&&t>P.lastG.t+.03){const v=(g.b-P.lastG.b)/(t-P.lastG.t)/bps;if(v>.25)P.v=Math.max(.35,Math.min(1.1,P.v*.55+Math.min(1.5,v)*.45))}
+  P.lastG={b:g.b,t};
+}
+function expected(){ // note attendue en ce moment
+  if(waits())return nextOpen();
+  const G=S.lesson.G,w=winBeats();let b=-1;G.forEach((g,i)=>{if(open(i)&&Math.abs(g.b-P.pos)<w&&(b<0||Math.abs(g.b-P.pos)<Math.abs(G[b].b-P.pos)))b=i});return b;
+}
+/* La trompette a deux sources d'erreur. La note entendue est-elle possible avec les pistons demandés ? Alors les doigts sont bons
+   et ce sont les lèvres (lips = 1 : monter, -1 : descendre). Sinon ce sont les doigts. */
+function wrongNote(m){
+  const k=expected();if(k<0){P.extra++;return}
+  const g=S.lesson.G[k];if(g.m===m)return;const lips=steps(fing(g.m)).includes(m)?Math.sign(g.m-m):0;
+  P.res[k].wrong.push(m);P.err={m,k,lips,t:now()};P.errs.push({b:g.b,m,want:g.m,lips});
+}
+function update(){
+  const t=now(),dt=Math.min(.1,t-P.last);P.last=t;
+  if(!P.playing)return;
+  const L=S.lesson,bps=bpmE()/60,winB=winBeats();
+  let np=P.pos+dt*bps*(S.mode==='follow'&&!P.demo?P.v:1);
+  if(P.glide!==null){if(P.glide>np)np=Math.min(P.glide,Math.max(np,P.pos+(P.glide-P.pos)*(1-Math.exp(-dt*14))+dt*.05));if(np>=P.glide-1e-6)P.glide=null}
+  const counting=P.count&&P.pos<P.count.end;
+  if(!P.demo&&!counting){
+    if(waits()){const k=nextOpen();if(k>=0&&np>=L.G[k].b){np=Math.max(P.pos,L.G[k].b);if(P.hold===null)P.hold=t}}
+    else{const w=winB+(S.src==='mic'?.15*bps:0);L.G.forEach((g,i)=>{if(open(i)&&np>g.b+w)P.res[i].miss=true})} // au micro, la réponse arrive un peu après la note
+  }
+  if((S.metro||counting)&&beatNo(np)>beatNo(P.pos))click(isDown(beatNo(np)));
+  if(counting&&np>=P.count.end)P.count=null;
+  if(P.demo)L.G.forEach((g,i)=>{const r=P.res[i];if(!r.auto&&g.b>=P.pos-1e-9&&g.b<np){r.auto=true;P.cur=i;P.okAt=t;blow(g.m,Math.max(.12,g.d/bps*.93))}});
+  if(S.loop&&S.A!==null&&S.B!==null&&np>=S.B){np=S.A;resetFrom(S.A)}
+  P.pos=np;
+  if(np>=L.beats-1e-6&&(P.demo||nextOpen()<0)){P.pos=L.beats;setPlaying(false);if(P.demo)stopDemo(true);else finish()}
+}
+function blow(m,dur){stopAllTones();tone(snd(m),0,dur,.75)}
+// jouer à l'écran
+function touchNote(m){
+  if(m<LO||m>HI)return;blow(m,.9);P.ui={m,t:now()};if(P.demo||!live())return;
+  const k=expected();if(!heardNote(m,now())&&k>=0)wrongNote(m);
+}
+function median(a){const s=[...a].sort((x,y)=>x-y);return s.length?s[s.length>>1]:0}
+function finish(){
+  P.done=true;
+  const L=S.lesson,ix=L.G.map((g,i)=>i).filter(i=>!P.res[i].unv&&L.G[i].b>=(P.from||0)-1e-6),R=ix.map(i=>P.res[i]),n=R.length;if(!n)return;
+  const clean=R.filter(r=>r.ok&&!r.wrong.length).length,acc=Math.round(clean/n*100),mic=S.src==='mic',bps=bpmE()/60;
+  const offs=R.filter(r=>r.ok&&r.off!==null).map(r=>r.off*1000),mean=offs.length?offs.reduce((a,b)=>a+b,0)/offs.length:0,sd=offs.length>1?Math.sqrt(offs.reduce((a,b)=>a+(b-mean)**2,0)/offs.length):0;
+  let stars=acc>=90?3:acc>=70?2:acc>=40?1:0;if(S.mode==='tempo'&&stars===3&&(Math.abs(mean)>80||sd>90))stars=2;
+  const tips=[],low=P.errs.filter(e=>e.lips>0).length,high=P.errs.filter(e=>e.lips<0).length,cnt={};
+  if(low+high)tips.push(low>=high?`${low} fois, les bons pistons mais trop grave : soufflez plus vite, lèvres un peu plus serrées.`:`${high} fois, les bons pistons mais trop aigu : relâchez les lèvres et soufflez plus large.`);
+  P.errs.filter(e=>!e.lips).forEach(e=>{const k=`${place(e.m)} au lieu de ${place(e.want)} (${vTxt(fing(e.want))})`;cnt[k]=(cnt[k]||0)+1});
+  Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,2).forEach(([k,c])=>tips.push(`${c>1?`${c} fois, j'ai`:'J\'ai'} entendu ${k}.`));
+  if(mic){
+    const long=ix.filter(i=>P.res[i].ok&&L.G[i].d/bps>=.9),cut=long.filter(i=>P.res[i].held<L.G[i].d/bps*.6).length;
+    if(cut&&cut>=long.length*.3)tips.push(`${cut} note${cut>1?'s':''} longue${cut>1?'s':''} lâchée${cut>1?'s':''} trop tôt sur ${long.length}. Prenez plus d'air avant, et tenez jusqu'au bout de la barre.`);
+    const js=ix.filter(i=>P.res[i].cents.length>8).map(i=>({m:L.G[i].m,c:median(P.res[i].cents)})),mid=median(js.map(x=>x.c));
+    if(js.length>3&&Math.abs(mid)>15)tips.push(`Toute la trompette est ${mid>0?'trop haute : sortez':'trop basse : rentrez'} un peu la coulisse d'accord.`);
+    const by={};js.forEach(x=>(by[x.m]??=[]).push(x.c-mid));const w=Object.entries(by).map(([m,a])=>[+m,median(a)]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))[0];
+    if(w&&js.length>3&&Math.abs(w[1])>18)tips.push(`Le ${place(w[0])} est ${w[1]>0?'haut':'bas'} de ${Math.round(Math.abs(w[1]))} centièmes de demi-ton par rapport aux autres${w[1]>0&&/3/.test(fing(w[0]))&&w[0]<63?' : sortez la coulisse du troisième piston':''}.`);
+  }
+  if(waits()){
+    const hs=R.map(r=>r.hold).filter(x=>x!==null),md=median(hs),slow=[...new Set(ix.slice(1).filter(i=>P.res[i].hold>Math.max(1.5,md*2.5)).map(i=>`mesure ${measAt(L.G[i].b)+1}`))];
+    if(slow.length)tips.push(`Hésitation ${slow.slice(0,3).join(', ')}. Mettez une boucle A-B sur ce passage.`);
+  }else{
+    const miss=R.filter(r=>r.miss).length;if(miss)tips.push(`${miss} note${miss>1?'s':''} manquée${miss>1?'s':''} : baissez le tempo de 10 %.`);
+    if(mean>60)tips.push(`Vous jouez en retard de ${Math.round(mean)} ms en moyenne.`);else if(mean<-60)tips.push(`Vous êtes en avance de ${Math.round(-mean)} ms en moyenne : laissez durer.`);
+    if(sd>90)tips.push(`Régularité : ±${Math.round(sd)} ms. Activez le métronome.`);
+  }
+  {const u=P.res.filter(r=>r.unv).length;if(u)tips.push(`${u} note${u>1?'s':''} n'${u>1?'ont':'a'} pas pu être vérifiée${u>1?'s':''} et ne compte${u>1?'nt':''} pas.`)}
+  if(mic)tips.push('Reposez les lèvres autant de temps que vous venez de jouer.');
+  if(stars===3)tips.push(waits()?'Propre. Passez en mode Tempo pour travailler le rythme.':S.pct<100?`Très bien. Montez le tempo à ${S.pct+10} %.`:'Morceau maîtrisé.');else if(stars<=1)tips.push(L.tip);
+  const pv=best[L.id]||{stars:0,acc:0};if(stars>pv.stars||(stars===pv.stars&&acc>pv.acc)){best[L.id]={stars,acc};store.set('trompette.best',best);renderLessons()}
+  const timing=S.mode==='tempo'&&offs.length?`<p>Décalage moyen ${mean>0?'+':''}${Math.round(mean)} ms, régularité ±${Math.round(sd)} ms.</p>`:'';
+  showOv(`<div class="score"><strong>${acc}%</strong><span class="stars" aria-label="${stars} étoiles sur 3">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span></div>
+   <p>${clean} note${clean>1?'s':''} juste${clean>1?'s':''} du premier coup sur ${n}.</p>${timing}<ul class="advice">${tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);
+}
+function startDemo(){
+  if(P.done||P.pos>=S.lesson.beats-1e-6)seek(0,true);else resetFrom(P.pos);
+  P.demo=true;$('#listen').setAttribute('aria-pressed','true');muteUntil=1e12;setPlaying(true);
+}
+function stopDemo(rewind=false){
+  P.demo=false;wheel=null;$('#listen').setAttribute('aria-pressed','false');muteUntil=now()+.4;
+  if(P.playing)setPlaying(false);if(rewind)seek(0,true);else resetFrom(P.pos);
+}
+
+/* ---------- dessin ----------
+   En haut, les notes glissent vers la barre rouge ; plus la barre est haute, plus la note est aiguë. La bille blanche est le son entendu.
+   En bas à gauche, les trois pistons. À droite, l'escalier : toutes les notes que ces pistons peuvent donner, selon les lèvres. */
+const cv=$('#cv'),cx=cv.getContext('2d');
+let W=0,H=0;const geo={};
+function layout(){
+  const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cx.setTransform(dpr,0,0,dpr,0,0);
+  geo.bH=Math.round(Math.max(130,Math.min(H*.45,290)));geo.lH=H-geo.bH;geo.hx=Math.round(Math.max(64,Math.min(220,W*.17)));
+  // pistons : [x, largeur] ; escalier : le reste
+  geo.pw=Math.min(W*.46,geo.bH*1.5);geo.px=Math.max(10,(W*.46-geo.pw)/2);geo.sx=W*.5;geo.sw=W-geo.sx-12;
+}
+new ResizeObserver(layout).observe(cv);
+const ppbNow=()=>Math.max(62,(W-geo.hx)/S.lesson.view);
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
+function txt(s,x,y,size,color,o={}){cx.fillStyle=color;cx.font=`${o.w||700} ${size}px ${o.big?'Archivo,':''}Inter,sans-serif`;cx.textAlign=o.a||'center';cx.textBaseline=o.b||'middle';cx.fillText(s,x,y+(cx.textBaseline==='middle'?size*.06:0))}
+function disc(x,y,q,bg){cx.fillStyle=bg;cx.beginPath();cx.arc(x,y,q,0,7);cx.fill()}
+function cross(x,y,q,c,w){cx.strokeStyle=c;cx.lineWidth=w;cx.lineCap='round';cx.beginPath();cx.moveTo(x-q,y-q);cx.lineTo(x+q,y+q);cx.moveTo(x+q,y-q);cx.lineTo(x-q,y+q);cx.stroke();cx.lineCap='butt'}
+function arrow(x,y,z,up,c){const d=up?-1:1;cx.strokeStyle=c;cx.lineWidth=Math.max(2.5,z*.3);cx.lineCap='round';cx.lineJoin='round';cx.beginPath();cx.moveTo(x,y-z*d);cx.lineTo(x,y+z*d);cx.moveTo(x-z*.65,y+z*.3*d);cx.lineTo(x,y+z*d);cx.lineTo(x+z*.65,y+z*.3*d);cx.stroke();cx.lineCap='butt'}
+// doigté en trois ronds : plein = appuyé
+function trio(v,x,y,q,c){for(let i=0;i<3;i++){const X=x+i*q*2.5;cx.beginPath();cx.arc(X,y,q,0,7);if(v.includes(i+1)){cx.fillStyle=c;cx.fill()}cx.strokeStyle=c;cx.lineWidth=Math.max(1.3,q*.32);cx.stroke()}}
+const DARK='#17130e',RED='#e5484d',GRN='#3ccf7f';
+const DIA=[0,0,1,2,2,3,3,4,5,5,6,6],ALT=['','♯','','♭','','','♯','','♭','','♭',''],WHITE=[0,2,4,5,7,9,11];
+const dia=m=>Math.floor(m/12)*7+DIA[pc(m)],D0=dia(64); // degrés de la portée, comptés depuis la ligne du bas (Mi)
+function laneGeo(){
+  const L=S.lesson,h=geo.lH,top=focus?34:30,bot=18;
+  if(S.view==='staff'){const lo=Math.min(-1,dia(L.lo)-D0-1),hi=Math.max(9,dia(L.hi)-D0+1),s=Math.min(13,(h-top-bot)/(hi-lo)),y0=top+(h-top-bot-s*(hi-lo))/2+s*hi,at=m=>y0-s*(dia(m)-D0);
+    return {s,y0,y:m=>{const a=Math.floor(m);return at(a)+(at(a+1)-at(a))*(m-a)}}}
+  const span=Math.max(9,L.hi-L.lo+2),mid=(L.hi+L.lo)/2,s=Math.min(30,(h-top-bot-16)/span),cy=top+(h-top-bot)/2;
+  return {s,nh:Math.max(20,Math.min(38,s*1.9)),y:m=>cy-(m-mid)*s};
+}
+const nowNote=()=>{ // la note à montrer en bas, et la suivante
+  const G=S.lesson.G;let k;
+  if(P.demo)k=P.cur>=0?P.cur:0;else if(P.playing&&waits()){k=nextOpen();const c=G[P.cur];if(k<0)k=G.length-1;else if(c&&k===P.cur+1&&P.pos<c.b+c.d*.75&&(S.src==='ui'||det.cur))k=P.cur} // note encore tenue
+  else k=G.findIndex(g=>g.b+Math.min(g.d,.9)>P.pos+1e-6);
+  return k<0?G.length-1:k;
+};
+function draw(){
+  if(!W||!S.lesson)return;
+  const L=S.lesson,t=now(),pos=P.pos,ppb=ppbNow(),hx=geo.hx,lH=geo.lH,X_=b=>hx+(b-pos)*ppb,Y=geo.lane=laneGeo();
+  cx.globalAlpha=1;cx.fillStyle='#141414';cx.fillRect(0,0,W,H);
+  cx.save();cx.beginPath();cx.rect(0,0,W,lH);cx.clip();
+  const staff=S.view==='staff';
+  if(staff){cx.fillStyle='#8f8b83';for(let i=0;i<5;i++)cx.fillRect(0,Math.round(Y.y0-i*2*Y.s),W,1)}
+  else for(let m=L.lo-1;m<=L.hi+1;m++)if(WHITE.includes(pc(m))){cx.fillStyle=pc(m)===0?'#4a4a4a':'#272727';cx.fillRect(0,Math.round(Y.y(m)),W,1)}
+  boundaries().forEach((b,k)=>{const x=X_(b);if(x<-2||x>W)return;cx.fillStyle='#3c3c3c';const y0=staff?Y.y0-8*Y.s:0,y1=staff?Y.y0:lH;cx.fillRect(Math.round(x)-(staff?Math.min(12,ppb*.14)+Y.s:4),y0,1,y1-y0);txt(String(k+1),x-(staff?Math.min(12,ppb*.14)+Y.s-3:-2),10,11,'#8a8a8a',{a:'left',w:600})});
+  if(S.loop&&S.A!==null&&S.B!==null){cx.fillStyle='rgba(200,16,46,.12)';cx.fillRect(X_(S.A),0,(S.B-S.A)*ppb,lH)}
+  cx.fillStyle='#c8102e';cx.fillRect(hx-3,0,6,lH);
+  const target=P.playing&&!P.demo?expected():-1;
+  L.G.forEach((g,i)=>{const x=X_(g.b),x1=X_(g.b+g.d);if(x1<-20||x>W+40)return;(staff?head:bar)(g,i,x,x1,Y,i===target)});
+  if(staff)clef(Y);
+  drawBall(Y,X_,target);
+  cx.restore();
+  drawValves();
+  if(S.src==='mic'&&an){const on=det.rms>Math.max(HW.gate,det.floor*HW.noise);disc(focus?30:18,focus?74:20,on?8:6,on?GRN:'#5a5a5a')} // témoin : s'allume quand il entend
+  if(focus){cx.fillStyle='rgba(255,255,255,.12)';cx.fillRect(0,0,W,3);cx.fillStyle='rgba(255,255,255,.6)';cx.fillRect(0,0,W*Math.max(0,Math.min(1,pos/L.beats)),3)}
+  if(P.count&&pos<P.count.end)txt(String(Math.ceil(P.count.end-pos-1e-6)),W/2,lH/2,Math.min(120,lH*.6),'#fff',{big:1,w:800});
+}
+const heldPart=(g,i)=>{const r=P.res[i];if(!r||!r.ok||P.demo||S.src!=='mic')return r&&r.ok&&!P.demo?1:0;return Math.min(1,r.held/(g.d*60/bpmE()))}; // part de la note tenue
+function bar(g,i,x,x1,Y,on){
+  const r=P.res[i]||fresh(),done=r.ok&&!P.demo,h=Y.nh,y=Y.y(g.m)-h/2,w=Math.max(h*.8,x1-x-4),c=r.miss?'#5a5a5a':col(g.m),v=fing(g.m),q=Math.min(h*.17,5.5),tw=q*7.2,past=done&&i!==P.cur;
+  cx.globalAlpha=past||r.miss?.4:1;rr(x,y,w,h,h*.32);cx.fillStyle=c;cx.fill();
+  if(done){cx.save();cx.clip();cx.fillStyle='rgba(20,60,35,.55)';cx.fillRect(x,y+h-6,w,6);cx.fillStyle=GRN;cx.fillRect(x,y+h-6,w*heldPart(g,i),6);cx.restore()}
+  if(on||r.wrong.length&&!r.ok){cx.strokeStyle=r.wrong.length&&!r.ok?'#ff5040':'#fff';cx.lineWidth=3;rr(x-2,y-2,w+4,h+4,h*.36);cx.stroke()}
+  const fz=h*.52,cy=y+h/2;cx.font=`700 ${fz}px Inter,sans-serif`;const nw=S.names?cx.measureText(nm(g.m)).width:0;
+  if(w>=tw+10){trio(v,x+q+7,cy,q,DARK);if(nw){if(w>tw+nw+22)txt(nm(g.m),x+tw+13,cy,fz,DARK,{a:'left'});else txt(nm(g.m),x+w/2,y-fz*.55,fz*.9,c)}}
+  else{trio(v,x+w/2-2.5*q*.8,y+h+q*1.6,q*.8,c);if(nw)txt(nm(g.m),x+w/2,y-fz*.55,fz*.9,c)}
+  cx.globalAlpha=1;
+}
+function head(g,i,x,x1,Y,on){
+  const r=P.res[i]||fresh(),done=r.ok&&!P.demo,s=Y.s,d=dia(g.m)-D0,y=Y.y(g.m),c=r.miss?'#777':col(g.m),X=x+s*.2;
+  cx.globalAlpha=(done&&i!==P.cur)||r.miss?.4:1;
+  cx.fillStyle='#8f8b83';for(let k=-2;k>=d;k-=2)cx.fillRect(X-s*1.8,Math.round(Y.y0-k*s),s*3.6,1);for(let k=10;k<=d;k+=2)cx.fillRect(X-s*1.8,Math.round(Y.y0-k*s),s*3.6,1);
+  if(x1-x>s*4){cx.save();cx.globalAlpha*=.35;rr(X,y-s*.35,x1-X-6,s*.7,s*.35);cx.fillStyle=c;cx.fill();cx.restore();if(done){cx.fillStyle=GRN;rr(X,y-s*.35,Math.max(1,(x1-X-6)*heldPart(g,i)),s*.7,s*.35);cx.fill()}} // durée
+  const up=d<4;cx.strokeStyle=c;cx.lineWidth=Math.max(1.6,s*.17);
+  if(g.d<4){const sx=X+(up?1.2:-1.2)*s,e=y+(up?-6.2:6.2)*s;cx.beginPath();cx.moveTo(sx,y);cx.lineTo(sx,e);if(g.d<1){cx.moveTo(sx,e);cx.quadraticCurveTo(sx+s*.4,e+(up?2:-2)*s,sx+s*1.7,e+(up?3:-3)*s);if(g.d<=.25){cx.moveTo(sx,e+(up?1.6:-1.6)*s);cx.quadraticCurveTo(sx+s*.4,e+(up?3.6:-3.6)*s,sx+s*1.7,e+(up?4.6:-4.6)*s)}}cx.stroke()}
+  cx.save();cx.translate(X,y);cx.rotate(-.35);cx.beginPath();cx.ellipse(0,0,s*1.3,s*.92,0,0,7);cx.fillStyle=g.d>=2?'#141414':c;cx.fill();if(g.d>=2){cx.lineWidth=s*.42;cx.stroke()}cx.restore();
+  if([.375,.75,1.5,3].includes(g.d))disc(X+s*2.1,y-(d%2?0:s*.7),s*.3,c);
+  const a=ALT[pc(g.m)];if(a)txt(a,X-s*2.3,y,s*3,c,{w:600});
+  if(on||r.wrong.length&&!r.ok){cx.strokeStyle=r.wrong.length&&!r.ok?'#ff5040':'#fff';cx.lineWidth=2.5;cx.beginPath();cx.arc(X,y,s*1.9,0,7);cx.stroke()}
+  const yb=Math.min(geo.lH-10,Math.max(Y.y0+s*3,y+s*(up?2.6:8.4)));trio(fing(g.m),X-s*1.1,yb,s*.42,c);if(S.names)txt(nm(g.m),X,Math.max(24,Math.min(Y.y0-s*10.2,y-s*(up?8:3.2))),s*1.7,c);
+  cx.globalAlpha=1;
+}
+// clé de sol, dessinée : aucune police n'est sûre de l'avoir
+function clef(Y){const s=Y.s,x=16+s*2,y=Y.y0-2*s;cx.fillStyle='#141414';cx.fillRect(0,Y.y0-11*s,x+s*3.4,0);cx.save();cx.translate(x,y);cx.scale(s,s);cx.strokeStyle='#d8d3c5';cx.lineCap='round';cx.lineJoin='round';cx.lineWidth=.42;cx.beginPath();
+  cx.moveTo(.25,1.0);cx.bezierCurveTo(-1.1,.7,-1.1,-1.2,.35,-1.25);cx.bezierCurveTo(2.3,-1.25,2.3,1.95,.1,2.0);cx.bezierCurveTo(-2.9,2.0,-3.1,-1.6,-1.1,-3.3);cx.bezierCurveTo(.4,-4.7,1.6,-6,1.35,-7.8);cx.bezierCurveTo(1.2,-9.2,.3,-9,-.15,-7.6);cx.bezierCurveTo(-.6,-6,.3,-2,.95,3.0);cx.bezierCurveTo(1.2,5.2,-1.4,5.4,-1.45,3.9);cx.stroke();cx.beginPath();cx.arc(-1.05,3.9,.55,0,7);cx.fillStyle='#d8d3c5';cx.fill();cx.restore()}
+const micNote=()=>S.src==='mic'?det.w:P.ui&&now()-P.ui.t<.9?P.ui.m:null; // hauteur entendue ou jouée à l'écran
+function drawBall(Y,X_,target){
+  const hx=geo.hx,L=S.lesson,w=micNote(),e=P.err,G=L.G;
+  if(S.src==='mic'&&P.playing&&!P.demo){cx.strokeStyle='rgba(255,255,255,.5)';cx.lineWidth=2;cx.beginPath();let pen=false;for(const p of det.trail){const x=X_(p.b);if(p.w===null||x<0||x>hx){pen=false;continue}const y=Y.y(p.w);if(pen)cx.lineTo(x,y);else cx.moveTo(x,y);pen=true}cx.stroke()} // trace du son
+  if(w!==null&&!P.demo){
+    const y=Y.y(w),yy=Math.max(12,Math.min(geo.lH-12,y)),want=target>=0&&Math.abs(G[target].b-P.pos)<.4?G[target].m:P.cur>=0?G[P.cur].m:null,ok=want!==null&&Math.abs(w-want)<.5||P.cur>=0&&Math.abs(w-G[P.cur].m)<.5;
+    geo.by=geo.by===undefined||geo.by===null?yy:geo.by+(yy-geo.by)*.4;disc(hx,geo.by,11,'#141414');disc(hx,geo.by,9,!P.playing?'#fff':ok?GRN:'#ff8a5c');
+    if(yy!==y){arrow(hx+22,yy,7,y<yy,'#fff')}
+  }else geo.by=null;
+  if(e&&P.playing&&!P.demo&&G[e.k]){ // ce qu'il faut corriger, à côté de la barre rouge
+    const s=e.lips?(e.lips>0?'Plus haut':'Plus bas'):'Pistons',fz=Math.max(17,Math.min(24,geo.lH*.11)),bh=fz*1.9;cx.font=`700 ${fz}px Inter,sans-serif`;const tw=cx.measureText(s).width,bw=tw+fz*(e.lips?2.6:4.6);
+    const ty=Y.y(G[e.k].m),y=ty>geo.lH/2?Math.max(bh/2+16,ty-bh-Y.s*2-14):Math.min(geo.lH-bh/2-6,ty+bh+Y.s*2+8),x=hx+16;
+    rr(x,y-bh/2,bw,bh,bh/2);cx.fillStyle='#c92a35';cx.fill();if(e.lips)arrow(x+fz*1.05,y,fz*.42,e.lips>0,'#fff');else trio(fing(G[e.k].m),x+fz*.95,y,fz*.33,'#fff');txt(s,x+bw-fz*.8,y,fz,'#fff',{a:'right'});
+  }
+}
+function drawValves(){
+  const L=S.lesson,G=L.G,y0=geo.lH,h=geo.bH,k=nowNote(),g=G[k],v=fing(g.m),c=col(g.m),ui=S.src==='ui'&&!P.demo,e=P.playing&&!P.demo?P.err:null,shown=ui?S.v:v;
+  cx.fillStyle='#0e0e0e';cx.fillRect(0,y0,W,h);cx.fillStyle='#2a2a2a';cx.fillRect(0,y0,W,1);
+  // pistons
+  const cw=geo.pw/3,bw=Math.min(cw*.62,92),top=y0+Math.max(12,h*.1),trav=h*.17,capH=Math.max(12,h*.085),caseY=top+trav+capH+4,caseH=y0+h-caseY-Math.max(22,h*.13),bad=e&&!e.lips?[1,2,3].filter(i=>fing(e.m).includes(i)!==v.includes(i)):[];
+  for(let i=1;i<=3;i++){
+    const x=geo.px+(i-.5)*cw,dn=shown.includes(i),want=v.includes(i),y=top+(dn?trav:0),cc=dn?(ui&&!want?'#8a8a8a':c):'#3a3a3c';
+    cx.fillStyle='#77736a';cx.fillRect(x-4,y+capH,8,caseY-y-capH); // tige
+    rr(x-bw*.42,caseY,bw*.84,caseH,10);cx.fillStyle=dn?cc:'#2b2b2d';cx.fill();
+    rr(x-bw*.5,caseY-4,bw,9,4);cx.fillStyle='#a08a55';cx.fill();
+    rr(x-bw*.5,y,bw,capH,capH*.45);cx.fillStyle=dn?cc:'#e9e3d3';cx.fill();
+    if(ui&&want&&!dn){cx.strokeStyle=c;cx.lineWidth=3;cx.setLineDash([6,4]);rr(x-bw*.5-4,y-4,bw+8,capH+8,capH*.6);cx.stroke();cx.setLineDash([])}
+    if(bad.includes(i)){cx.strokeStyle=RED;cx.lineWidth=4;rr(x-bw*.42-4,caseY-9,bw*.84+8,caseH+13,12);cx.stroke()}
+    txt(String(i),x,caseY+caseH*.56,Math.min(caseH*.62,bw*.62),dn?DARK:'#6d6a64',{big:1,w:800});
+  }
+  const lab=(ui?v===S.v:true)?(v?'':'à vide'):'',fy=y0+h-Math.max(11,h*.06);
+  txt(lab||(v===shown?'appuyez':v?'appuyez '+[...v].join(' + '):'relâchez tout'),geo.px+geo.pw/2,fy,Math.max(12,h*.065),v===shown?c:'#f2f1ee',{w:600});
+  // escalier : une marche par note possible avec les pistons montrés
+  const st=steps(shown),n=st.length,sw=geo.sw/n,by=y0+h-Math.max(22,h*.13),th=by-y0-Math.max(16,h*.12),mh=micNote(),shc=FC[shown];
+  geo.st=[];
+  st.forEach((m,i)=>{
+    const x=geo.sx+i*sw,hh=th*(.3+.7*(i+1)/n),y=by-hh,isT=m===g.m,far=m>L.hi+2||m<L.lo-2,heard=mh!==null&&Math.abs(mh-m)<.5;
+    if(m<LO||m>HI)return;geo.st.push({m,x,w:sw});
+    rr(x+2,y,sw-4,hh,6);cx.fillStyle=heard?(isT||(P.cur>=0&&G[P.cur].m===m)||!P.playing?GRN:RED):isT?c:far?'#1b1b1c':'#2b2b2d';cx.fill();
+    if(isT){cx.strokeStyle=heard?'#fff':c;cx.lineWidth=3;rr(x+.5,y-1.5,sw-1,hh+3,7);cx.stroke()}
+    txt(nm(m),x+sw/2,by+Math.max(10,h*.06),Math.min(sw*.36,Math.max(12,h*.075)),isT?c:far?'#5d5b57':'#a5a198',{w:isT?700:600});
+    if(e&&e.lips&&m===e.m&&!heard)cross(x+sw/2,y+Math.min(16,hh/2),6,'#ff7a70',3);
+  });
+  if(e&&e.lips){const a=geo.st.find(s=>s.m===e.m),b=geo.st.find(s=>s.m===g.m);if(a&&b){const ya=y0+Math.max(10,h*.07),xa=a.x+a.w/2,xb=b.x+b.w/2,d=Math.sign(xb-xa);cx.strokeStyle='#fff';cx.lineWidth=3;cx.lineCap='round';cx.beginPath();cx.moveTo(xa,ya);cx.lineTo(xb,ya);cx.moveTo(xb-d*8,ya-6);cx.lineTo(xb,ya);cx.lineTo(xb-d*8,ya+6);cx.stroke();cx.lineCap='butt'}}
+  // doigté suivant
+  const nx=G[k+1];if(nx&&!(e&&e.lips)){const q=Math.max(4,Math.min(7,h*.03)),x=geo.sx+4,y=y0+Math.max(14,h*.1);txt('ensuite',x,y,Math.max(11,h*.055),'#a5a198',{a:'left',w:600});const w=cx.measureText('ensuite').width;trio(fing(nx.m),x+w+q+9,y,q,col(nx.m));if(S.names)txt(nm(nx.m),x+w+q*8.2+10,y,Math.max(12,h*.06),col(nx.m),{a:'left'})}
+}
+
+/* ---------- barre de défilement ---------- */
+function renderTicks(){
+  const L=S.lesson,b=boundaries(),step=Math.ceil(b.length/60);
+  $('#tlTicks').innerHTML=b.map((x,k)=>k%step?'':`<span class="tk" style="left:${x/L.beats*100}%;height:${k%(4*step)===0?14:8}px"></span>`).join('');
+  $('#tl').setAttribute('aria-valuemax',String(b.length));
+}
+function tlFrame(){
+  const L=S.lesson,f=Math.max(0,P.pos)/L.beats,k=measAt(Math.max(0,P.pos))+1,tot=boundaries().length;
+  $('#tlHead').style.left=(f*100)+'%';
+  const lbl=`Mesure ${Math.min(k,tot)} / ${tot}`;if($('#tlLabel').textContent!==lbl){$('#tlLabel').textContent=lbl;$('#tl').setAttribute('aria-valuenow',String(k))}
+  const lp=$('#tlLoop');
+  if(S.A!==null||S.B!==null){const a=S.A??0,b=S.B??L.beats;lp.style.display='block';lp.style.left=a/L.beats*100+'%';lp.style.width=Math.max(0,(b-a)/L.beats*100)+'%';lp.style.opacity=S.loop?1:.45}else lp.style.display='none';
+}
+let drag=null,wheel=null,focus=false;
+// pendant qu'on joue ou qu'on écoute, il ne reste que la trompette et un bouton pause ; on y reste pendant un déplacement
+function syncFocus(){const f=P.playing||!!wheel||!!(drag&&drag.was);if(f===focus)return;focus=f;document.documentElement.classList.toggle('focus',f)}
+function dragStart(e,kind){drag={kind,was:P.playing&&!P.demo,x:e.clientX,pos:P.pos,id:e.pointerId};if(P.demo)stopDemo(false);if(P.playing)setPlaying(false);e.currentTarget.setPointerCapture(e.pointerId);dragMove(e)}
+function dragMove(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  if(drag.kind==='tl'){const r=$('#tl').getBoundingClientRect();seek((e.clientX-r.left)/r.width*S.lesson.beats)}else seek(drag.pos-(e.clientX-drag.x)/ppbNow());
+}
+function dragEnd(e){if(!drag||e.pointerId!==drag.id)return;const w=drag.was;drag=null;if(w)setPlaying(true)}
+$('#tl').addEventListener('pointerdown',e=>dragStart(e,'tl'));
+for(const el of [$('#tl'),cv]){el.addEventListener('pointermove',dragMove);el.addEventListener('pointerup',dragEnd);el.addEventListener('pointercancel',dragEnd)}
+// deux doigts sur le pavé tactile, ou molette : ce qui arrive suit les doigts ; si ça jouait, ça reprend 0,25 s après
+function onWheel(e){
+  if(e.ctrlKey||e.target.closest('.ov'))return;
+  e.preventDefault();if(drag)return;
+  const u=e.deltaMode===1?20:e.deltaMode===2?W:1,d=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*u;if(!d)return;
+  if(P.demo)stopDemo(false);if(P.playing){setPlaying(false);wheel={}}
+  seek(P.pos+d/ppbNow());
+  if(wheel){const w=wheel;clearTimeout(w.t);w.t=setTimeout(()=>{if(wheel===w)setPlaying(true)},250)}
+}
+$('#fig').addEventListener('wheel',onWheel,{passive:false});$('#tl').addEventListener('wheel',onWheel,{passive:false});
+function stepMeas(dir){
+  const b=boundaries(),k=b.findIndex(x=>x>P.pos+1e-6),cur=k<0?b.length-1:k-1;
+  seek(dir<0?(P.pos-b[cur]>.3?b[cur]:b[Math.max(0,cur-1)]):b[cur+1]??S.lesson.beats);
+}
+$('#tl').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();stepMeas(e.key==='ArrowLeft'?-1:1)}});
+let tunerOn=false;
+function hideOv(){$('#ov').hidden=true;tunerOn=false}
+function showOv(html){$('#report').innerHTML=html;$('#ov').hidden=false}
+function setStatus(s){$('#status').textContent=s}
+const lessonInfo=()=>{const L=S.lesson,b=best[L.id];return `${L.t} : ${L.tip}${b?` Meilleur score : ${b.acc} %.`:''}`};
+
+
+/* ---------- accordeur ---------- */
+async function openTuner(){
+  if(P.demo)stopDemo(false);if(P.playing)setPlaying(false);$('#sheet').hidden=true;
+  if(!await useMic())return;
+  det.tun=[];
+  showOv(`<div class="tuner"><h2>Accordeur</h2><p class="big" id="tuN">–</p><p class="say" id="tuS">Jouez un Do ou un Sol sans piston, et tenez-le.</p><div class="gauge"><i id="tuI"></i></div><div class="refs"><button data-m="60">Entendre Do</button><button data-m="67">Entendre Sol</button></div><p class="hint">Chauffez l'instrument deux minutes avant : froid, il sonne trop bas.</p></div>`);
+  $('#report').querySelectorAll('.refs button').forEach(b=>b.onclick=()=>{det.tun=[];muteUntil=now()+2.4;blow(+b.dataset.m,2)});
+  tunerOn=true;setStatus('Accordeur ouvert. Réglez la grande coulisse jusqu\'à la zone verte.');
+}
+function tunerFrame(w,t){
+  if(w===null){det.tun=[];return}
+  const h=det.tun;h.push(w);if(h.length>14)h.shift();if(h.length<8)return;
+  const m=median(h),n=Math.round(m),c=Math.round((m-n)*100),ok=Math.abs(c)<=8,i=$('#tuI');if(!i)return;dbg.tune={n,c};
+  $('#tuN').textContent=nm(n);$('#tuN').style.color=ok?'var(--ok)':'';
+  $('#tuS').textContent=ok?'Juste.':c<0?'Trop bas : rentrez la grande coulisse.':'Trop haut : sortez la grande coulisse.';
+  i.style.left=50+Math.max(-48,Math.min(48,c))+'%';i.classList.toggle('on',ok);
+}
+$('#tune').onclick=openTuner;
+/* ---------- tableau des doigtés et mode d'emploi ---------- */
+const dots=v=>`<i class="dots">${[1,2,3].map(i=>`<b class="${v.includes(i)?'on':''}"></b>`).join('')}</i>`;
+function openChart(){
+  if(P.demo)stopDemo(false);if(P.playing)setPlaying(false);$('#sheet').hidden=true;
+  const row=(t,a,b)=>`<h3>${t}</h3><div class="chart">${Array.from({length:b-a+1},(_,i)=>a+i).map(m=>`<button data-m="${m}" style="--c:${col(m)}" aria-label="${place(m)}, ${vTxt(fing(m))}">${nm(m)}${dots(fing(m))}</button>`).join('')}</div>`;
+  showOv(`<h2>Doigtés</h2><p class="hint">Du plus grave au plus aigu. Touchez une note pour l'entendre.</p>${row('Grave',54,59)}${row('Milieu, les notes du début',60,72)}${row('Aigu',73,84)}`);
+  $('#report').querySelectorAll('.chart button').forEach(b=>b.onclick=()=>{muteUntil=now()+1.4;blow(+b.dataset.m,1)});
+}
+$('#chart').onclick=openChart;
+$('#help').onclick=()=>{
+  if(P.demo)stopDemo(false);if(P.playing)setPlaying(false);$('#sheet').hidden=true;
+  showOv(`<h2>Débuter</h2><ol class="advice"><li><b>Sans la trompette.</b> Lèvres jointes comme pour dire « mmm », coins fermes, soufflez jusqu'à les faire vibrer.</li><li><b>Avec l'embouchure seule.</b> Posez-la au milieu des lèvres, sans appuyer, et refaites vibrer.</li><li><b>Avec la trompette.</b> Aucun piston. Selon l'air, vous obtenez un Do ou un Sol. Les deux sont bons, l'escalier en bas de l'écran montre lequel sort.</li><li><b>Plus haut :</b> air plus rapide, lèvres un peu plus serrées. <b>Plus bas :</b> relâchez. Ne pressez jamais l'embouchure pour monter.</li><li><b>Dix minutes par jour</b> valent mieux qu'une heure le dimanche. Reposez-vous autant que vous jouez : les lèvres sont un muscle.</li></ol><p class="hint">Posez le téléphone à un mètre environ, à côté du pavillon et pas en face.</p><button class="go" id="goFirst">Commencer par la première note</button>`);
+  $('#goFirst').onclick=()=>select(LESSONS.find(l=>l.id==='son'));
+};
+
+/* ---------- recevoir des morceaux : MIDI, ou fichier .json du dossier morceaux/ ---------- */
+function parseMidi(ab){
+  const d=new DataView(ab);let p=0;
+  const str=n=>{let s='';for(let i=0;i<n;i++)s+=String.fromCharCode(d.getUint8(p+i));p+=n;return s};
+  if(str(4)!=='MThd')throw new Error('Ce fichier n\'est pas un MIDI.');
+  const hl=d.getUint32(p);p+=4;const nt=d.getUint16(p+2),div=d.getUint16(p+4);p+=hl;
+  if(div&0x8000)throw new Error('Format de temps SMPTE non géré.');
+  let tempo=500000,tSet=false,ts=null;const tracks=[],pedals=[];
+  for(let k=0;k<nt&&p+8<=d.byteLength;k++){
+    const id=str(4),len=d.getUint32(p);p+=4;const end=Math.min(d.byteLength,p+len);
+    if(id!=='MTrk'){p=end;continue}
+    let tick=0,rs=0,pedOn=null;const on={},ns=[];
+    const vlq=()=>{let v=0,b;do{b=d.getUint8(p++);v=(v<<7)|(b&127)}while(b&128&&p<end);return v};
+    while(p<end){
+      tick+=vlq();let st=d.getUint8(p);
+      if(st&0x80){p++;if(st<0xF0)rs=st}else st=rs;
+      if(st===0xFF){const ty=d.getUint8(p++),l=vlq();
+        if(ty===0x51&&!tSet){tempo=(d.getUint8(p)<<16)|(d.getUint8(p+1)<<8)|d.getUint8(p+2);tSet=true}
+        if(ty===0x58&&!ts)ts=[d.getUint8(p),2**d.getUint8(p+1)];p+=l}
+      else if(st===0xF0||st===0xF7){p+=vlq()}
+      else{const ty=st&0xF0,ch=st&15,a=d.getUint8(p++),v=(ty===0xC0||ty===0xD0)?0:d.getUint8(p++);
+        if(ch===9)continue;
+        if(ty===0xC0)ns.prog=a; // instrument : 56 à 59 = trompette, trombone, tuba, trompette bouchée
+        if(ty===0xB0&&a===64){
+          if(v>=64&&pedOn===null)pedOn=tick;
+          else if(v<64&&pedOn!==null){if(tick>pedOn)pedals.push([pedOn/div,tick/div]);pedOn=null}
+        }
+        else if(ty===0x90&&v>0)(on[a]=on[a]||[]).push([tick,v]);
+        else if(ty===0x80||(ty===0x90&&v===0)){const p0=on[a]&&on[a].shift();if(p0!==undefined)ns.push({m:a,b:p0[0]/div,d:Math.max(.05,(tick-p0[0])/div),v:p0[1]})}}
+    }
+    if(pedOn!==null&&tick>pedOn)pedals.push([pedOn/div,tick/div]);
+    p=end;if(ns.length)tracks.push(ns);
+  }
+  if(!tracks.length)throw new Error('Aucune note trouvée dans ce fichier.');
+  pedals.sort((a,b)=>a[0]-b[0]);
+  return {tracks,bpm:Math.round(60e6/tempo),ts,pedals};
+}
+function midiSong(ab,name){
+  // une trompette ne joue qu'une note à la fois : on garde la piste de trompette, sinon celle qui ressemble le plus à une mélodie, et sa voix du haut
+  const mid=parseMidi(ab),score=t=>{const s=[...t].sort((a,b)=>a.b-b.b);let over=0;s.forEach((n,i)=>{if(s[i+1]&&s[i+1].b<n.b+n.d*.8)over++});return (t.prog>=56&&t.prog<=59?1e4:0)+Math.min(200,t.length)*(1-over/t.length)+median(t.map(n=>n.m))};
+  const tr=[...mid.tracks].sort((a,b)=>score(b)-score(a))[0],items=[];
+  [...tr].sort((a,b)=>a.b-b.b||b.m-a.m).forEach(n=>{const l=items[items.length-1];if(l&&n.b-l.b<=CH_WIN)return;if(l&&n.b<l.b+l.d*.5&&n.m<l.m-4)return;items.push({m:n.m-S.key,b:n.b,d:n.d})});
+  // hors de portée : on décale par octaves, en préférant ne pas dépasser le Sol aigu
+  const out=k=>items.reduce((s,n)=>s+(n.m+k<LO||n.m+k>HI?20:n.m+k>79?2:n.m+k>74?.5:0),0),k=[0,-12,12,-24,24,-36].sort((a,b)=>out(a)-out(b)||Math.abs(a)-Math.abs(b))[0];
+  const meas=mid.ts?mid.ts[0]*4/mid.ts[1]:4,sh=Math.floor(items[0].b/meas)*meas,ok=items.filter(n=>n.m+k>=LO&&n.m+k<=HI),lost=items.length-ok.length;
+  if(!ok.length)throw new Error('aucune note jouable à la trompette');
+  const notes=ok.map(n=>[n.m+k,+(n.b-sh).toFixed(3),+Math.max(.05,n.d).toFixed(3)]);
+  return {song:{t:name,bpm:Math.max(30,Math.min(240,mid.bpm)),meas,notes,tip:'Morceau importé : commencez en mode Attente, à 60 %.'},info:`${notes.length} notes${k?', décalées d\'octave pour la trompette':''}${lost?`, ${lost} hors de portée retirée${lost>1?'s':''}`:''}${mid.tracks.length>1?`, une piste gardée sur ${mid.tracks.length}`:''}.`};
+}
+function checkSong(o){ // un fichier .json reçu : on ne garde que ce qui est connu et cohérent
+  if(!o||typeof o!=='object')throw new Error('fichier illisible');
+  const num=(v,a,b,d)=>Number.isFinite(+v)&&v!==null&&v!==''?Math.max(a,Math.min(b,+v)):d;
+  const s={t:String(o.t||'Sans titre').slice(0,60),lv:o.lv?String(o.lv).slice(0,20):undefined,bpm:num(o.bpm,30,240,80),meas:num(o.meas,1,12,4),m0:num(o.m0,0,12,0),tip:o.tip?String(o.tip).slice(0,300):undefined};
+  s.notes=(Array.isArray(o.notes)?o.notes:[]).filter(n=>Array.isArray(n)&&n.length>=3&&n.slice(0,3).every(Number.isFinite)&&n[0]>=LO&&n[0]<=HI&&n[1]>=0&&n[2]>0).map(n=>[Math.round(n[0]),n[1],n[2]]);
+  if(!s.notes.length)throw new Error('aucune note entre le Fa♯ grave (54) et le contre-ut (84)');
+  return s;
+}
+let mine=store.get('trompette.mine',[]);
+const mineSave=()=>store.set('trompette.mine',mine);
+function addMine(song){
+  const id='moi:'+song.t,sp={...song,id};mine=[sp,...mine.filter(x=>x.id!==id)];
+  const i=LESSONS.findIndex(l=>l.id===id);if(i>=0)LESSONS.splice(i,1);const l=build({...sp,lv:'Mes morceaux',imported:true});LESSONS.unshift(l);
+  if(!mineSave())setTimeout(()=>setStatus('Ajouté, mais la mémoire du navigateur est pleine : ce morceau disparaîtra à la fermeture.'),0);
+  return l;
+}
+$('#file').onchange=async e=>{
+  let last=null,info='';const errs=[];
+  for(const f of e.target.files){const name=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim().slice(0,60)||'Sans titre';
+    try{
+      if(/\.json$/i.test(f.name)){last=addMine(checkSong(JSON.parse(await f.text())));info='Morceau ajouté.'}
+      else{const r=midiSong(await f.arrayBuffer(),name);last=addMine(r.song);info=r.info}
+    }catch(err){errs.push(f.name+' : '+(err instanceof SyntaxError?'fichier .json mal écrit':err instanceof RangeError?'fichier incomplet':err.message))}
+  }
+  e.target.value='';if(last){$('#sheet').hidden=true;pick(last)}
+  setStatus([errs.length?'Import impossible. '+errs.join(' ; '):'',info].filter(Boolean).join(' '));
+};
+function mineDelete(id){
+  const L=LESSONS.find(l=>l.id===id);if(!L||!confirm(`Supprimer « ${L.t} » de vos morceaux ?`))return;
+  mine=mine.filter(x=>x.id!==id);mineSave();LESSONS.splice(LESSONS.indexOf(L),1);delete best[id];store.set('trompette.best',best);
+  if(S.lesson===L)pick(LESSONS[0]);else renderLessons();
+}
+/* morceaux du dépôt : morceaux/catalogue.json, chargés quand on les choisit */
+async function loadCatalog(){
+  try{
+    const r=await fetch('morceaux/catalogue.json?v='+Date.now(),{cache:'no-cache'});if(!r.ok)return;
+    for(const it of (await r.json()).items||[]){if(!it?.file||!it.t)continue;const id='lib:'+(it.id||it.file);if(!LESSONS.some(l=>l.id===id))LESSONS.push({id,t:String(it.t).slice(0,60),lv:it.lv||'Playlist',url:it.file})}
+    renderLessons();const last=LESSONS.find(l=>l.id===store.get('trompette.last',null));if(last&&last!==S.lesson&&!P.playing)select(last,false);
+  }catch(e){}
+}
+async function ensure(l){
+  if(l.G)return;if(!l.url){build(l);return}
+  const r=await fetch(l.url.split('/').map(encodeURIComponent).join('/')+'?v='+BUILD,{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);
+  const s=/\.midi?$/i.test(l.url)?midiSong(await r.arrayBuffer(),l.t).song:checkSong(await r.json());Object.assign(l,{...s,t:l.t,lv:l.lv});build(l);
+}
+let selId=0;
+async function select(l,remember=true){const k=++selId;if(!l.G){setStatus(`Chargement de « ${l.t} »…`);try{await ensure(l)}catch(e){setStatus(`Impossible de charger « ${l.t} » : ${e.message}`);return}if(k!==selId)return}pick(l,remember)}
+
+/* ---------- contrôles ---------- */
+let recent=store.get('trompette.recent',[]),libFilter='all',libQuery='';
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const EXO=['son','deux','descente','cinq','langue','souplesse','gamme','gammesol','arpege','blues','chroma'];
+function card(l){const b=best[l.id];
+  return `<button data-id="${esc(l.id)}" aria-pressed="${l===S.lesson}">${l.imported?`<i class="del" data-del="${esc(l.id)}" role="button" aria-label="Supprimer ${esc(l.t)}">×</i>`:''}<b>${esc(l.t)}</b><span>${esc(l.lv||'')}${b?` <span class="stars">${'★'.repeat(b.stars)}${'☆'.repeat(3-b.stars)}</span>`:''}</span></button>`}
+function renderLessons(){
+  const q=norm(libQuery.trim()),m=l=>!q||norm(l.t+' '+(l.lv||'')).includes(q),ex=l=>EXO.includes(l.id);
+  const sec=(t,ls)=>ls.length?`<h3 class="grp">${t}</h3>`+ls.map(card).join(''):'';
+  $('#lessons').innerHTML=(libFilter==='recent'?sec('Récents',recent.map(id=>LESSONS.find(l=>l.id===id)).filter(l=>l&&m(l))):
+    sec('Mes morceaux',LESSONS.filter(l=>l.imported&&m(l)))+sec('Exercices',LESSONS.filter(l=>!l.imported&&ex(l)&&m(l)))+sec('Morceaux',LESSONS.filter(l=>!l.imported&&!ex(l)&&m(l))))||'<div class="empty">Aucun morceau ici.</div>';
+}
+function pick(l,remember=true){
+  if(P.demo)stopDemo(false);setPlaying(false);S.lesson=l;build(l);S.A=S.B=null;S.loop=false;$('#loop').setAttribute('aria-pressed','false');
+  if(remember){store.set('trompette.last',l.id);recent=[l.id,...recent.filter(x=>x!==l.id)].slice(0,10);store.set('trompette.recent',recent)}
+  P.res=l.G.map(fresh);P.errs=[];P.v=1;seek(0);renderLessons();renderTicks();trShow();setStatus(lessonInfo());
+}
+const press=(o,v)=>Object.entries(o).forEach(([q,k])=>$(q).setAttribute('aria-pressed',String(k===v)));
+const VI={'#vLane':'lane','#vStaff':'staff'},MO={'#mWait':'wait','#mFollow':'follow','#mTempo':'tempo'};
+function setView(v){S.view=v;store.set('trompette.view',v);press(VI,v)}
+Object.entries(VI).forEach(([q,v])=>$(q).onclick=()=>setView(v));
+function setMode(k){if(P.demo)stopDemo(false);S.mode=k;press(MO,k);setPlaying(false);seek(P.pos,true);P.v=1;
+  setStatus({wait:'Attente : le morceau s\'arrête jusqu\'à ce que vous ayez joué.',follow:'Suivi : le défilement va à votre allure.',tempo:'Tempo : le morceau défile, jouez quand ça touche la barre rouge.'}[k])}
+Object.entries(MO).forEach(([q,k])=>$(q).onclick=()=>setMode(k));
+{const show=()=>$('#names').setAttribute('aria-pressed',String(S.names));$('#names').onclick=()=>{S.names=!S.names;store.set('trompette.names',S.names);show()};show()}
+$('#key').value=String(S.key);$('#key').onchange=e=>{S.key=+e.target.value;store.set('trompette.key',S.key);det.devs=[];det.off=0;setStatus(S.key?'Trompette en Si♭ : le Do écrit sonne comme un Si♭ de piano.':'Trompette en Ut : le Do écrit sonne comme un Do de piano.')};
+// tout le morceau plus grave ou plus aigu, pour le ramener dans les notes qu'on sait sortir
+function trShow(){const L=S.lesson;$('#trZero').textContent=(L.tr>0?'+':'')+L.tr;$('#trDown').disabled=L.tr<=L.lim[0];$('#trUp').disabled=L.tr>=L.lim[1];['#trDown','#trUp'].forEach(q=>$(q).style.opacity=$(q).disabled?.4:'')}
+function setTr(v){const L=S.lesson,b=P.pos;trs[L.id]=Math.max(L.lim[0],Math.min(L.lim[1],v));if(!trs[L.id])delete trs[L.id];store.set('trompette.tr',trs);if(P.demo)stopDemo(false);setPlaying(false);build(L);P.res=L.G.map(fresh);P.errs=[];seek(b);trShow();setStatus(`Du ${place(L.lo)} au ${place(L.hi)}.`)}
+$('#trDown').onclick=()=>setTr(S.lesson.tr-1);$('#trUp').onclick=()=>setTr(S.lesson.tr+1);$('#trZero').onclick=()=>setTr(0);
+$('#fAll').onclick=()=>{libFilter='all';press({'#fAll':'all','#fRec':'recent'},'all');renderLessons()};
+$('#fRec').onclick=()=>{libFilter='recent';press({'#fAll':'all','#fRec':'recent'},'recent');renderLessons()};
+$('#lessonSearch').oninput=e=>{libQuery=e.target.value;renderLessons()};
+$('#lessons').onclick=e=>{
+  const d=e.target.closest('[data-del]');if(d){mineDelete(d.dataset.del);return}
+  const b=e.target.closest('button');if(b){$('#sheet').hidden=true;select(LESSONS.find(l=>l.id===b.dataset.id))}
+};
+/* téléphone : la trompette occupe l'écran, le reste passe dans le menu */
+const movable=['.top','#libBar','#lessons','#metro','#trSeg','#loopSeg','#opts','.note'].map(sel=>{const el=document.querySelector(sel),ph=document.createComment(sel);el.before(ph);return {el,ph}});
+let phone=null;
+function applyMode(){
+  const on=Math.min(innerWidth,innerHeight)<540;if(on===phone)return;phone=on;document.documentElement.classList.toggle('phone',on);
+  if(on){const body=$('#sheetBody'),secs=document.createElement('div');secs.className='secs';const sub=document.createElement('p');sub.className='sheetSub';sub.textContent='Réglages';
+    const get=sel=>movable.find(m=>m.el.matches(sel)).el;['#trSeg','#metro','#loopSeg','#opts'].forEach(x=>secs.append(get(x)));
+    body.append(get('.top'),get('#libBar'),get('#lessons'),sub,secs)}
+  else{movable.forEach(({el,ph})=>ph.after(el));$('#sheetBody').innerHTML='';$('#sheet').hidden=true}
+  setPlaying(P.playing);layout();
+}
+addEventListener('resize',()=>{clearTimeout(applyMode.t);applyMode.t=setTimeout(applyMode,150)});
+$('#menuBtn').onclick=()=>{if(P.demo)stopDemo(false);else if(P.playing)setPlaying(false);$('#sheet').hidden=false;$('#sheet').scrollTop=0};
+$('#sheetX').onclick=()=>{$('#sheet').hidden=true};
+$('#play').onclick=async()=>{if(P.demo){stopDemo(false);return}
+  if(!P.playing&&S.src==='mic'){actx();if(!await useMic())return} // entrée choisie lors d'une visite précédente : on la rouvre au départ
+  setPlaying(!P.playing)};
+$('#restart').onclick=()=>{const was=P.playing,demo=P.demo;if(was)setPlaying(false);seek(0);P.errs=[];P.v=1;P.demo=demo;if(was)setPlaying(true)};
+$('#pause').onclick=()=>{if(P.demo)stopDemo(false);else setPlaying(false);wheel=null};
+$('#listen').onclick=()=>{if(P.demo&&P.playing)stopDemo(false);else{if(P.playing)setPlaying(false);startDemo()}};
+function setTempo(v){S.pct=Math.max(30,Math.min(150,v));$('#tVal').textContent=S.pct+'%'}
+$('#tMinus').onclick=()=>setTempo(S.pct-10);$('#tPlus').onclick=()=>setTempo(S.pct+10);
+$('#metro').onclick=()=>{S.metro=!S.metro;$('#metro').setAttribute('aria-pressed',String(S.metro))};
+const snap=b=>boundaries()[measAt(b)],loopSay=()=>setStatus(`Boucle mesures ${measAt(S.A)+1} à ${measAt(S.B-1e-6)+1}.`);
+$('#loopA').onclick=()=>{S.A=snap(P.pos);if(S.B!==null&&S.B<=S.A){S.B=null;S.loop=false;$('#loop').setAttribute('aria-pressed','false')}setStatus(`Début de boucle : mesure ${measAt(S.A)+1}. Placez-vous plus loin et appuyez sur B.`)};
+$('#loopB').onclick=()=>{S.B=boundaries().find(x=>x>P.pos+1e-6)??S.lesson.beats;if(S.A===null||S.A>=S.B)S.A=snap(Math.max(0,P.pos-1e-6));S.loop=true;$('#loop').setAttribute('aria-pressed','true');loopSay()};
+$('#loop').onclick=()=>{
+  if(!S.loop&&(S.A===null||S.B===null)){const bs=boundaries();S.A=snap(P.pos);S.B=bs[bs.indexOf(S.A)+2]??S.lesson.beats}
+  S.loop=!S.loop;$('#loop').setAttribute('aria-pressed',String(S.loop));if(S.loop){if(P.pos<S.A||P.pos>=S.B)seek(S.A,true);loopSay()}else setStatus('Boucle désactivée.');
+};
+$('#ovX').onclick=hideOv;
+function setSrc(s){S.src=s;store.set('trompette.src',s);press({'#srcMic':'mic','#srcUi':'ui'},s)}
+async function useMic(){
+  if(P.demo)stopDemo(false);if(!an)setStatus('Autorisez le micro dans la fenêtre du navigateur…');
+  if(await startMic()){setSrc('mic');return true}
+  setSrc('ui');setStatus('Micro refusé ou indisponible ici. Autorisez-le dans les réglages du navigateur, et ouvrez la page en https ou via localhost.');return false;
+}
+$('#srcMic').onclick=async()=>{if(await useMic())setStatus('Je vous écoute. Jouez une note : la bille monte et descend avec le son.')};
+$('#srcUi').onclick=()=>{setSrc('ui');setStatus('Sans trompette : touchez les pistons, puis une marche de l\'escalier pour souffler.')};
+const setV=v=>{S.v=[...new Set(v)].sort().join('');if(!(S.v in DROP))S.v=S.v==='3'?'12':S.v}; // le 3 seul donne la même note que 1 et 2
+let vk='';
+cv.addEventListener('pointerdown',e=>{
+  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(y<geo.lH){dragStart(e,'roll');return}
+  e.preventDefault();if(P.demo)return;
+  if(x<geo.sx-6){if(S.src!=='ui')return;const i=Math.max(1,Math.min(3,Math.floor((x-geo.px)/geo.pw*3)+1));vk='';setV(S.v.includes(i)?S.v.replace(i,''):S.v+i);return}
+  const s=geo.st.find(s=>x>=s.x&&x<s.x+s.w);if(!s)return;
+  if(S.src==='mic'){if(!P.playing){muteUntil=now()+1.3;blow(s.m,.9)}return} // au micro, on peut seulement écouter la note
+  touchNote(s.m);
+});
+const BLOW=['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH']; // position des touches, donc Q S D F G H sur un clavier français
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,textarea,select'))return;
+  if(e.code==='Space'){const b=e.target.closest('button');if(b&&b.id!=='play'&&!P.playing)return;e.preventDefault();if(!e.repeat)$(P.playing?'#pause':'#play').click();return}
+  if(e.code==='Escape'){if(focus)$('#pause').click();else if(!$('#sheet').hidden)$('#sheet').hidden=true;else hideOv();return}
+  if(S.src==='ui'&&!P.demo){
+    const d=e.code.match(/^(?:Digit|Numpad)([123])$/);if(d){if(!e.repeat&&!vk.includes(d[1]))setV(vk+=d[1]);return}
+    const b=BLOW.indexOf(e.code);if(b>=0){if(!e.repeat)touchNote(steps(S.v)[b]);return}
+    if(e.code==='Enter'&&(focus||!e.target.closest('button'))){e.preventDefault();if(e.repeat)return;const k=P.playing?expected():nowNote();if(k>=0){const m=S.lesson.G[k].m;vk='';setV(fing(m));touchNote(m)}return}
+  }
+  if(e.code==='Home'){e.preventDefault();$('#restart').click();return}
+  if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();stepMeas(e.code==='ArrowLeft'?-1:1)}
+});
+addEventListener('keyup',e=>{const d=e.code.match(/^(?:Digit|Numpad)([123])$/);if(d&&S.src==='ui')setV(vk=vk.replace(d[1],''))});
+dbg.pick=id=>select(LESSONS.find(l=>l.id===id));dbg.seek=seek;dbg.midiSong=midiSong;dbg.checkSong=checkSong;dbg.det=det;dbg.yin=yin;dbg.geo=geo;dbg.audio=()=>({state:ac?.state||'none',raw:rawSamples.size,decoded:decodedSamples.size});
+function loop(){try{if(an&&(S.src==='mic'||tunerOn))listenFrame();update();syncFocus();draw();tlFrame()}catch(err){console.error(err)}requestAnimationFrame(loop)}
+/* ---------- mise à jour automatique : le déploiement remplace __BUILD__ par le commit ; l'appli se recharge seule si rien ne joue ---------- */
+const BUILD=document.querySelector('meta[name=build]').content;
+let newBuild=null;
+function applyUpdate(){
+  try{sessionStorage.setItem('trompette.upd',newBuild)}catch(e){}
+  location.replace(location.pathname+'?v='+newBuild.slice(0,7));
+}
+async function checkUpdate(auto){
+  if(BUILD.startsWith('__')||!navigator.onLine)return;
+  try{
+    const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const m=(await r.text()).match(/<meta name="build" content="([0-9a-f]{7,40})">/);
+    if(!m||m[1]===BUILD)return;
+    newBuild=m[1];
+    let tried=null;try{tried=sessionStorage.getItem('trompette.upd')}catch(e){}
+    if(auto&&!P.playing&&!P.demo&&tried!==newBuild)applyUpdate();
+    else $('#updBtn').hidden=false;
+  }catch(e){}
+}
+$('#updBtn').addEventListener('click',()=>{if(newBuild){try{sessionStorage.removeItem('trompette.upd')}catch(e){}applyUpdate()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate(true)});
+setTimeout(()=>checkUpdate(true),1500);
+setInterval(()=>checkUpdate(false),5*60e3);
+if(store.get('trompette.src','ui')==='mic')setSrc('mic');
+setView(S.view);
+mine.slice().reverse().forEach(sp=>{try{LESSONS.unshift(build({...sp,lv:'Mes morceaux',imported:true}))}catch(e){}});
+{const l=LESSONS.find(l=>l.id===store.get('trompette.last',null)&&!l.url)||LESSONS.find(l=>!l.imported);S.lesson=l;pick(l,false)}
+applyMode();loop();loadCatalog();
+}
+</script>
+</body>
+</html>
