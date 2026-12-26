@@ -1,5 +1,15 @@
 # Journal
 
+## 26 décembre 2026 : ajout de « It's Been a Long, Long Time »
+
+**Demande** : ajouter la musique « It's Been a Long, Long Time » (1945), sur laquelle Steve et Peggy dansent à la fin d'*Avengers: Endgame*.
+
+**Ajouts dans `morceaux/` et `morceaux/catalogue.json`**
+
+- **`It's Been a Long, Long Time`** (`Moyen`, 16 mesures à 74 BPM, Do réel / Ré écrit pour trompette en Si♭, du La grave au Do aigu) : la mélodie complète du refrain chanté par Kitty Kallen sur le disque de 1945, jouable dans un registre confortable et superposable à la partie chantée comme à l'accompagnement existant.
+- **`It's Been a Long, Long Time (solo Harry James)`** (`Difficile`, 1 mesure de levée + 16 mesures à 79 BPM, La♭ réel / Si♭ écrit, du Ré au La♭ aigu) : le solo de trompette d'ouverture de Harry James qui ouvre la scène d'*Endgame*, avec sa levée et son phrasé swing.
+- Relevés contrôlés par spectrogramme et vérifiés à l'oreille par superposition directe sur l'enregistrement original de 1945 (Harry James & His Orchestra, V-Disc 535 / Columbia 36838).
+
 ## 26 décembre 2026 : première version
 
 **Demande** : une nouvelle appli, sur le principe d'Accord, pour apprendre la trompette.

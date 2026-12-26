@@ -1,6 +1,18 @@
 {
  "items": [
   {
+   "id": "longtime-melodie",
+   "t": "It's Been a Long, Long Time",
+   "lv": "Moyen",
+   "file": "morceaux/Its Been a Long Long Time.json"
+  },
+  {
+   "id": "longtime-solo",
+   "t": "It's Been a Long, Long Time (solo Harry James)",
+   "lv": "Difficile",
+   "file": "morceaux/Its Been a Long Long Time (solo Harry James).json"
+  },
+  {
    "id": "longtime",
    "t": "It's Been a Long, Long Time (accompagnement)",
    "lv": "Moyen",

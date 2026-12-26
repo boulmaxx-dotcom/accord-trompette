@@ -8,8 +8,9 @@ const midi=(tr,prog)=>{const T=tr.map((ns,k)=>{const ev=ns.flatMap(([m,b,d])=>[[
   const e=(f,a)=>p.evaluate(f,a);
   // morceaux : mesures pleines, notes jouables, doigtés cohérents
   ok('morceaux',...await e(()=>{const D=trompetteDebug,bad=[];for(const l of D.LESSONS){if(!l.notes)continue;D.build(l);const w=(l.beats-l.m0)/l.meas;if(Math.abs(w-Math.round(w))>1e-6)bad.push(l.id+' mesures');const t=l.G.at(-1);if((l.beats-t.b-t.d)>=l.meas&&!l.imported)bad.push(l.id+' fin vide');l.G.forEach(g=>{if(g.m<54||g.m>84||!D.steps(D.fing(g.m)).includes(g.m))bad.push(l.id+' '+g.m)})}return [!bad.length,bad.join()]}));
-  ok('catalogue chargé',await e(()=>trompetteDebug.LESSONS.some(l=>l.id==='lib:longtime')));
-  await e(()=>trompetteDebug.pick('lib:longtime'));await p.waitForTimeout(300);ok('accompagnement ouvert',await e(()=>trompetteDebug.S.lesson.id==='lib:longtime'&&trompetteDebug.S.lesson.G.length>40));await cap('longtime');
+  ok('catalogue chargé',await e(()=>['lib:longtime-melodie','lib:longtime-solo','lib:longtime'].every(id=>trompetteDebug.LESSONS.some(l=>l.id===id))));
+  for(const id of ['lib:longtime-melodie','lib:longtime-solo','lib:longtime']){await e(i=>trompetteDebug.pick(i),id);await p.waitForTimeout(250);ok(id+' ouvert',await e(i=>{const D=trompetteDebug,l=D.S.lesson;if(l.id!==i||l.G.length<=40)return false;const w=(l.beats-l.m0)/l.meas,t=l.G.at(-1);return Math.abs(w-Math.round(w))<1e-6&&(l.beats-t.b-t.d)<l.meas&&l.G.every(g=>g.m>=54&&g.m<=84&&D.steps(D.fing(g.m)).includes(g.m))},id))}
+  await cap('longtime');
   // jouer un morceau entier à la touche Entrée, avec une erreur de lèvres et une de pistons
   await e(()=>trompetteDebug.pick('cinq'));await p.click('#play');await p.keyboard.press('KeyS');await p.waitForTimeout(80);
   ok('erreur de lèvres : descendre',await e(()=>trompetteDebug.P.err?.lips===-1));await cap('levres');await p.keyboard.down('2');await p.keyboard.press('KeyA');await p.keyboard.up('2');
