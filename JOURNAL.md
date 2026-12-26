@@ -25,6 +25,8 @@
 - Grille recoupée entre [E-Chords](https://www.e-chords.com/chords/kitty-kallen/its-been-a-long-long-time) et deux relevés automatiques de Chordify ([1](https://chordify.net/chords/harry-james-and-his-orchestra-songs/it-s-been-a-long-long-time-2-chords), [2](https://chordify.net/chords/harry-james-songs/it-s-been-a-long-long-time-2-chords)). Le disque commence en La♭, puis passe en Do pour la partie chantée : c'est cette partie, 16 mesures à 74, écrite en Ré pour la trompette en Si♭.
 - **Pas vérifié à l'oreille contre le disque** : l'emplacement exact des changements d'accord et le tempo sont à confirmer.
 
+**README** complété à la demande : principe, mode d'emploi, fonctionnement de l'écoute, fabrication et publication, pour quelqu'un qui ne programme pas.
+
 **Points ouverts**
 
 - **Jamais essayé sur une vraie trompette**, ni sur un vrai iPhone. Un enregistrement réel serait le meilleur outil de réglage.
