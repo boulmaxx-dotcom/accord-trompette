@@ -35,7 +35,7 @@ Format : `{"t":"Titre","bpm":80,"meas":4,"notes":[[60,0,1],[62,1,1]]}`, soit `[n
 - **Moteur** : `update`, `hit` (note juste), `wrongNote` (décide lèvres ou pistons), `skipBefore`, `finish` (bilan), `touchNote` (jeu à l'écran).
 - **Dessin** : `draw`, `bar` (couloir), `head` et `clef` (portée), `drawBall`, `drawValves` (pistons et escalier).
 - **Recevoir** : `midiSong` (garde la piste de trompette ou la plus mélodique, et change d'octave au besoin), `checkSong`, `loadCatalog`.
-- **Téléphone** : `applyMode`. Un nouveau réglage va dans `movable` et dans sa liste.
+- **Téléphone** : `applyMode`. Un nouveau réglage va dans `movable` et dans sa liste. La boucle A-B (`#loopSeg`, `loopUi`) reste dans la barre : elle se règle en regardant la partition.
 - **Son**, **réveil de l'audio**, **mise à jour automatique** : repris d'Accord.
 
 ## Écoute
@@ -65,6 +65,7 @@ Il faut Node et Playwright avec Chromium, et `python3 -m http.server 8000` à la
 
 ```
 node essais/interface.js                     # tout ce qui se fait sans trompette, imports, accordeur, téléphone
+node essais/boucle.js                        # boucle A-B : téléphone couché, debout, ordinateur, quatre modes
 node essais/micro.js ode attente faux 24     # faux micro : morceau, mode, cas, nombre de notes
 ```
 

@@ -1,5 +1,14 @@
 # Journal
 
+## 27 décembre 2026 : boucle A-B sur téléphone
+
+**Demande** : pouvoir poser les points A et B sur le téléphone, comme dans Accord piano le même jour.
+
+- **Cause** : sur téléphone, A, B et Boucle étaient dans le menu ☰, qui recouvre la partition, et la ligne de texte qui confirme les points est masquée dans ce format.
+- **Fait** : A, B et ⟲ sont dans la barre du téléphone, à côté du tempo. Un point posé s'allume, et la barre du haut affiche les mesures de la boucle (« boucle 3 à 4 »). Téléphone debout, la barre passe sur deux lignes au lieu de déborder. En jouant, rien de plus à l'écran : on met en pause pour poser un point.
+- **Changé sur tous les écrans** : la mesure de fin annoncée était parfois la suivante, c'est corrigé ; poser A quand la boucle est coupée commence une nouvelle boucle au lieu de garder l'ancien B.
+- **Vérifié** avec `essais/boucle.js`, nouveau : retours de B vers A en Écouter, Attente, Suivi et Tempo, téléphone couché et debout, ordinateur ; `interface.js` passe aussi. **Pas vérifié** : un vrai téléphone, ni la boucle avec le micro.
+
 ## 26 décembre 2026 : ajout de « It's Been a Long, Long Time »
 
 **Demande** : ajouter la musique « It's Been a Long, Long Time » (1945), sur laquelle Steve et Peggy dansent à la fin d'*Avengers: Endgame*.
