@@ -630,14 +630,14 @@ const fresh=()=>({ok:false,wrong:[],off:null,miss:false,hold:null,auto:false,unv
 const nextOpen=()=>{const G=S.lesson.G;for(let i=0;i<G.length;i++)if(open(i)&&G[i].b>=P.pos-CH_WIN)return i;return -1};
 function resetFrom(b){S.lesson.G.forEach((g,i)=>{if(g.b>=b-1e-6||!P.res[i])P.res[i]=fresh()});P.done=false;P.hold=null;P.extra=0;P.err=null;P.errs=P.errs.filter(e=>e.b<b-1e-6);P.lastG=null;P.glide=null;P.cur=-1;P.heard=[];det.trail=[]}
 function seek(b,quiet){
-  stopAllTones();P.pos=Math.max(0,Math.min(S.lesson.beats,b));P.from=P.pos;P.count=null;resetFrom(P.pos);if(!quiet)hideOv();
+  fling=null;stopAllTones();P.pos=Math.max(0,Math.min(S.lesson.beats,b));P.from=P.pos;P.count=null;resetFrom(P.pos);if(!quiet)hideOv();
 }
 function boundaries(){const L=S.lesson;if(L._bs)return L._bs;const out=[0];for(let b=L.m0||L.meas;b<L.beats-1e-6;b+=L.meas)out.push(b);return L._bs=out}
 function measAt(b){const bs=boundaries();let k=0;for(let i=0;i<bs.length;i++){if(bs[i]<=b+1e-6)k=i;else break}return k}
 const beatNo=b=>Math.floor(b+1e-9);
 const isDown=k=>{const L=S.lesson;return ((k-L.m0)%L.meas+L.meas)%L.meas<1};
 function setPlaying(on){
-  P.playing=on;wheel=null;
+  P.playing=on;wheel=fling=null;
   if(!on){stopAllTones();muteUntil=Math.min(muteUntil,now()+.35)}
   syncWakeLock();if(on)hideOv();$('#play').textContent=on?(phone?'❚❚':'❚❚ Pause'):(phone?'▶':'▶ Lecture');
   if(!on)return;
@@ -734,7 +734,7 @@ function startDemo(){
   P.demo=true;$('#listen').setAttribute('aria-pressed','true');muteUntil=1e12;setPlaying(true);
 }
 function stopDemo(rewind=false){
-  P.demo=false;wheel=null;$('#listen').setAttribute('aria-pressed','false');muteUntil=now()+.4;
+  P.demo=false;wheel=fling=null;$('#listen').setAttribute('aria-pressed','false');muteUntil=now()+.4;
   if(P.playing)setPlaying(false);if(rewind)seek(0,true);else resetFrom(P.pos);
 }
 
@@ -885,15 +885,38 @@ function tlFrame(){
   const lp=$('#tlLoop');
   if(S.A!==null||S.B!==null){const a=S.A??0,b=S.B??L.beats;lp.style.display='block';lp.style.left=a/L.beats*100+'%';lp.style.width=Math.max(0,(b-a)/L.beats*100)+'%';lp.style.opacity=S.loop?1:.45}else lp.style.display='none';
 }
-let drag=null,wheel=null,focus=false;
+let drag=null,wheel=null,fling=null,focus=false;
 // pendant qu'on joue ou qu'on écoute, il ne reste que la trompette et un bouton pause ; on y reste pendant un déplacement
-function syncFocus(){const f=P.playing||!!wheel||!!(drag&&drag.was);if(f===focus)return;focus=f;document.documentElement.classList.toggle('focus',f)}
-function dragStart(e,kind){drag={kind,was:P.playing&&!P.demo,x:e.clientX,pos:P.pos,id:e.pointerId};if(P.demo)stopDemo(false);if(P.playing)setPlaying(false);e.currentTarget.setPointerCapture(e.pointerId);dragMove(e)}
+function syncFocus(){const f=P.playing||!!wheel||!!(drag&&drag.was)||!!(fling&&fling.was);if(f===focus)return;focus=f;document.documentElement.classList.toggle('focus',f)}
+// l'élan : lâché en mouvement, le défilement continue et ralentit. Geste doux : à peu près l'élan d'une page web ;
+// plus il est rapide, plus il porte loin, et un grand coup (3,5 px/ms) traverse tout le morceau. Un doigt posé arrête tout.
+let trace=[],spin=[];
+const lenPx=()=>S.lesson.beats*ppbNow();
+function flickV(e){ // vitesse du doigt sur le dernier dixième de seconde, en px/ms, positive si on avance
+  const a=trace.find(p=>p[0]>e.timeStamp-100);return e.type==='pointerup'&&a?-(e.clientX-a[1])/Math.max(16,e.timeStamp-a[0]):0;
+}
+function launch(v,was){
+  const a=Math.abs(v);if(a<.25)return false;
+  const s=Math.max(0,Math.min(1,(a-1.2)/2.3)),d=400*a+1.2*lenPx()*s*s;
+  fling={from:P.pos,by:Math.sign(v)*d/ppbNow(),t:now(),dur:1.6+.8*s,was};return true;
+}
+function flingStep(){
+  const f=fling;if(!f)return;
+  const u=Math.min(1,(now()-f.t)/f.dur),x=f.from+f.by*(1-(1-u)**4),end=S.lesson.beats;seek(x);
+  if(u<1&&x>0&&x<end)fling=f;else if(f.was&&x<end)setPlaying(true); // à la toute fin, Lecture repartirait du début
+}
+// pavé tactile et molette : l'appareil donne déjà l'élan, on l'amplifie quand il va vite
+function wheelGain(e,d){
+  spin=spin.filter(p=>p[0]>e.timeStamp-100&&p[1]*d>0);spin.push([e.timeStamp,d]);
+  const s=Math.max(0,Math.min(1,(Math.abs(spin.reduce((a,p)=>a+p[1],0))/100-1.5)/5));return 1+Math.max(0,lenPx()/1200-1)*s*s;
+}
+function dragStart(e,kind){trace=[];drag={kind,was:P.playing&&!P.demo||!!(fling&&fling.was),x:e.clientX,pos:P.pos,id:e.pointerId};if(P.demo)stopDemo(false);if(P.playing)setPlaying(false);e.currentTarget.setPointerCapture(e.pointerId);dragMove(e)}
 function dragMove(e){
   if(!drag||e.pointerId!==drag.id)return;
+  trace.push([e.timeStamp,e.clientX]);if(trace.length>40)trace.shift();
   if(drag.kind==='tl'){const r=$('#tl').getBoundingClientRect();seek((e.clientX-r.left)/r.width*S.lesson.beats)}else seek(drag.pos-(e.clientX-drag.x)/ppbNow());
 }
-function dragEnd(e){if(!drag||e.pointerId!==drag.id)return;const w=drag.was;drag=null;if(w)setPlaying(true)}
+function dragEnd(e){if(!drag||e.pointerId!==drag.id)return;const w=drag.was,v=drag.kind==='tl'?0:flickV(e);drag=null;if(launch(v,w))return;if(w)setPlaying(true)}
 $('#tl').addEventListener('pointerdown',e=>dragStart(e,'tl'));
 for(const el of [$('#tl'),cv]){el.addEventListener('pointermove',dragMove);el.addEventListener('pointerup',dragEnd);el.addEventListener('pointercancel',dragEnd)}
 // deux doigts sur le pavé tactile, ou molette : ce qui arrive suit les doigts ; si ça jouait, ça reprend 0,25 s après
@@ -901,9 +924,9 @@ function onWheel(e){
   if(e.ctrlKey||e.target.closest('.ov'))return;
   e.preventDefault();if(drag)return;
   const u=e.deltaMode===1?20:e.deltaMode===2?W:1,d=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*u;if(!d)return;
-  if(P.demo)stopDemo(false);if(P.playing){setPlaying(false);wheel={}}
-  seek(P.pos+d/ppbNow());
-  if(wheel){const w=wheel;clearTimeout(w.t);w.t=setTimeout(()=>{if(wheel===w)setPlaying(true)},250)}
+  if(P.demo)stopDemo(false);if(P.playing||fling&&fling.was){setPlaying(false);wheel={}}
+  seek(P.pos+d*wheelGain(e,d)/ppbNow());
+  if(wheel){const w=wheel;clearTimeout(w.t);w.t=setTimeout(()=>{if(wheel!==w)return;if(P.pos<S.lesson.beats-1e-6)setPlaying(true);else wheel=null},250)}
 }
 $('#fig').addEventListener('wheel',onWheel,{passive:false});$('#tl').addEventListener('wheel',onWheel,{passive:false});
 function stepMeas(dir){
@@ -1103,7 +1126,7 @@ $('#play').onclick=async()=>{if(P.demo){stopDemo(false);return}
   if(!P.playing&&S.src==='mic'){actx();if(!await useMic())return} // entrée choisie lors d'une visite précédente : on la rouvre au départ
   setPlaying(!P.playing)};
 $('#restart').onclick=()=>{const was=P.playing,demo=P.demo;if(was)setPlaying(false);seek(0);P.errs=[];P.v=1;P.demo=demo;if(was)setPlaying(true)};
-$('#pause').onclick=()=>{if(P.demo)stopDemo(false);else setPlaying(false);wheel=null};
+$('#pause').onclick=()=>{if(P.demo)stopDemo(false);else setPlaying(false);wheel=fling=null};
 $('#listen').onclick=()=>{if(P.demo&&P.playing)stopDemo(false);else{if(P.playing)setPlaying(false);startDemo()}};
 function setTempo(v){S.pct=Math.max(30,Math.min(150,v));$('#tVal').textContent=S.pct+'%'}
 $('#tMinus').onclick=()=>setTempo(S.pct-10);$('#tPlus').onclick=()=>setTempo(S.pct+10);
@@ -1152,7 +1175,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{const d=e.code.match(/^(?:Digit|Numpad)([123])$/);if(d&&S.src==='ui')setV(vk=vk.replace(d[1],''))});
 dbg.pick=id=>select(LESSONS.find(l=>l.id===id));dbg.seek=seek;dbg.midiSong=midiSong;dbg.checkSong=checkSong;dbg.det=det;dbg.yin=yin;dbg.geo=geo;dbg.audio=()=>({state:ac?.state||'none',raw:rawSamples.size,decoded:decodedSamples.size});
-function loop(){try{if(an&&(S.src==='mic'||tunerOn))listenFrame();update();syncFocus();draw();tlFrame()}catch(err){console.error(err)}requestAnimationFrame(loop)}
+function loop(){try{if(an&&(S.src==='mic'||tunerOn))listenFrame();flingStep();update();syncFocus();draw();tlFrame()}catch(err){console.error(err)}requestAnimationFrame(loop)}
 /* ---------- mise à jour automatique : le déploiement remplace __BUILD__ par le commit ; l'appli se recharge seule si rien ne joue ---------- */
 const BUILD=document.querySelector('meta[name=build]').content;
 let newBuild=null;

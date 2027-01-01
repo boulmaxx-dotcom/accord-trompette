@@ -33,6 +33,7 @@ Format : `{"t":"Titre","bpm":80,"meas":4,"notes":[[60,0,1],[62,1,1]]}`, soit `[n
 - **Morceaux** : `LESSONS`, `mel` (0 = silence), `build`, `EXO` (ceux rangés dans Exercices). `L.tr` = décalage choisi avec « Plus grave / Plus aigu ».
 - **État** : `S` = réglages, `P` = partie (`pos`, `res[k]` par note : `ok`, `miss`, `wrong`, `held` durée tenue, `cents` justesse). Dans la console : `trompetteDebug`.
 - **Moteur** : `update`, `hit` (note juste), `wrongNote` (décide lèvres ou pistons), `skipBefore`, `finish` (bilan), `touchNote` (jeu à l'écran).
+- **Déplacement** : `dragStart` (glisser), `onWheel` (pavé tactile, molette), `stepMeas` (flèches). Élan : `launch` (doigt ou souris lâchés en mouvement, portée selon la vitesse), `flingStep` (à chaque image), `wheelGain` (pavé tactile amplifié quand il va vite). `fling` est annulé par `seek`, `setPlaying` et `stopDemo`.
 - **Dessin** : `draw`, `bar` (couloir), `head` et `clef` (portée), `drawBall`, `drawValves` (pistons et escalier).
 - **Recevoir** : `midiSong` (garde la piste de trompette ou la plus mélodique, et change d'octave au besoin), `checkSong`, `loadCatalog`.
 - **Téléphone** : `applyMode`. Un nouveau réglage va dans `movable` et dans sa liste. La boucle A-B (`#loopSeg`, `loopUi`) reste dans la barre : elle se règle en regardant la partition.
@@ -66,6 +67,7 @@ Il faut Node et Playwright avec Chromium, et `python3 -m http.server 8000` à la
 ```
 node essais/interface.js                     # tout ce qui se fait sans trompette, imports, accordeur, téléphone
 node essais/boucle.js                        # boucle A-B : téléphone couché, debout, ordinateur, quatre modes
+node essais/elan.js                          # élan du défilement : doigt, souris, pavé tactile ; un seul format : couché, debout ou ordinateur
 node essais/micro.js ode attente faux 24     # faux micro : morceau, mode, cas, nombre de notes
 ```
 
