@@ -1,5 +1,13 @@
 # Journal
 
+## 1er janvier 2027 : élan du défilement
+
+- **Demande** : en faisant défiler les notes à la main, un grand coup doit continuer tout seul, selon sa force, au lieu de recommencer vingt fois pour traverser le morceau. Demandé sans préciser l'appli : fait au piano, à la guitare et à la trompette le même jour.
+- **Cause** : le défilement s'arrêtait net quand le doigt se levait. Au pavé tactile, l'élan du Mac était suivi, mais trop court pour un long morceau.
+- **Fait** : lâché en mouvement, le défilement continue et ralentit. Geste doux, petit élan ; grand coup (3,5 px/ms), tout le morceau. Poser le doigt arrête tout. Immobiliser le doigt avant de le lever : pas d'élan. Si ça jouait, ça reprend à la fin de l'élan. Au pavé tactile et à la molette, les gestes rapides sont amplifiés ; les lents restent exacts.
+- **Corrigé au passage** : arriver au bout du morceau en défilant pendant le jeu relançait tout depuis le début avec le pavé tactile ; maintenant ça s'arrête au bout.
+- **Vérifié** : `essais/elan.js`, nouveau, sur un morceau de 600 temps : téléphone couché et debout (toucher), ordinateur (souris et pavé tactile simulés). **Pas vérifié** : un vrai iPhone, un vrai pavé tactile. Si c'est trop ou pas assez sensible : `launch` (doigt, souris) et `wheelGain` (pavé tactile).
+
 ## 27 décembre 2026 : boucle A-B sur téléphone
 
 **Demande** : pouvoir poser les points A et B sur le téléphone, comme dans Accord piano le même jour.
